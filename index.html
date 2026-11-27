@@ -197,6 +197,7 @@
       <button class="chip" data-group="stage">🐣 Evolution</button>
       <button class="chip" data-group="age">📅 Year</button>
       <button class="chip" data-group="lang">🇯🇵 Language</button>
+      <button class="chip" data-group="shape">😍 Shape</button>
       <button class="chip" data-group="extras">🔁 Extras</button>
     </div>
     <div class="rowlabel">↕️ Order</div>
@@ -233,14 +234,13 @@
 
   <div class="panel">
     <h3>🗣️ Reading voice</h3>
-    <p class="fine">iPhones don't come with a real child's voice, so the app makes a kid-style voice by raising the pitch of a built-in voice. Try a few and pick your favorite.</p>
+    <p class="fine">Only natural-sounding voices are listed. The ⭐⭐ Premium and ⭐ Enhanced voices sound the most like real people.</p>
     <select class="field" id="voiceSel"></select>
-    <label class="fine" for="pitchIn">How high the voice is: <b id="pitchVal"></b></label>
-    <input type="range" id="pitchIn" min="1" max="2" step="0.05">
     <div class="row2">
       <button class="big yellow small" id="voiceTry">▶️ Try It</button>
-      <button class="big white small" id="voiceReset">↩️ Kid Voice</button>
+      <button class="big white small" id="voiceReset">↩️ Best Voice</button>
     </div>
+    <p class="fine" id="voiceTip"><b>Get a more lifelike voice (free):</b> on the iPhone, open <b>Settings</b> and search for <b>Spoken Content</b>, then go to <b>Voices › English</b>. Pick a voice such as <b>Ava, Zoe, Evan, Nathan, Joelle, Noelle or Tom</b> and download its <b>Premium</b> (or Enhanced) version. Then close and reopen Card Keeper and choose it here. If a downloaded voice doesn't appear, restart the iPhone once.</p>
   </div>
 
   <div class="panel">
@@ -270,6 +270,7 @@
     <p class="fine"><b>No sound from "Read It to Me"?</b> iPhones mute website sounds when the silent switch (or Action button) is set to silent. Turn silent mode off and turn the volume up.</p>
     <p class="fine"><b>Scanning tips.</b> Use good light, hold the phone about a hand-length from the card, and tilt the card so the shine doesn't hide the words. If the live scan has trouble, tap <b>📸 Snap!</b> to look harder at one picture. If the camera was blocked, allow it for Safari in Settings › Apps › Safari › Camera.</p>
     <p class="fine"><b>Prices.</b> English cards use TCGplayer market prices for a near-mint card, in the version you picked (normal, holo, reverse holo, 1st Edition). Japanese cards use Cardmarket (Europe) prices, changed from euros at a fixed rate, so they're rougher. Played or bent cards are worth less.</p>
+    <p class="fine"><b>Condition.</b> After each scan the app asks what shape the card is in. These match TCGplayer's grades: Like new = Near Mint, A little played = Lightly Played, Played = Moderately Played, Very played = Heavily Played, Damaged. The value is an estimate using typical discounts (100%, 85%, 70%, 50%, 30% of the like-new price), since real prices vary by card.</p>
     <p class="fine"><b>Dates</b> are when the card's set first came out.</p>
     <p class="fine"><b>Keep it on the Home Screen.</b> In Safari, tap Share › Add to Home Screen, so Safari won't clear its saved cards after a week of not using it.</p>
     <p class="fine">Pokémon and card images are © Nintendo / Creatures / GAME FREAK / The Pokémon Company. This is a personal, unofficial collection tracker. Card info from TCGdex.</p>
@@ -421,7 +422,17 @@ const FOIL = {
   holo:    { e: '✨', label: 'Holo', tag: '✨ Holo', help: 'The picture of the Pokémon sparkles.' },
   reverse: { e: '🌈', label: 'Reverse Holo', tag: '🌈 Reverse Holo', help: 'The card sparkles everywhere except the picture.' },
 };
-const variantKey = v => (v ? (v.foil || 'normal') + (v.first ? '-1st' : '') : '');
+// Condition: what shape the card is in. Prices from the database are for "like new"
+// (Near Mint) cards; the others use typical discounts for TCGplayer's condition grades.
+const CONDITION = {
+  nm:  { e: '😍', label: 'Like new',        grade: 'Near Mint',         mult: 1.0,  help: 'No scratches, sharp corners, like it just came out of the pack.' },
+  lp:  { e: '🙂', label: 'A little played', grade: 'Lightly Played',    mult: 0.85, help: 'A tiny scuff or a little white on the edges.' },
+  mp:  { e: '😐', label: 'Played',          grade: 'Moderately Played', mult: 0.7,  help: 'Scratches, worn corners, or a light crease.' },
+  hp:  { e: '😟', label: 'Very played',     grade: 'Heavily Played',    mult: 0.5,  help: 'Lots of wear, deep creases, or marks.' },
+  dmg: { e: '🤕', label: 'Damaged',         grade: 'Damaged',           mult: 0.3,  help: 'Bent, torn, written on, or got wet.' },
+};
+const condMult = v => (v && CONDITION[v.cond] ? CONDITION[v.cond].mult : 1);
+const variantKey = v => (v ? (v.foil || 'normal') + (v.first ? '-1st' : '') + (v.cond ? '-' + v.cond : '') : '');
 const recKey = (id, lang, v) => (lang === 'ja' ? 'ja:' : '') + id + (v ? '|' + variantKey(v) : '');
 
 const marketOf = obj => {
@@ -477,6 +488,8 @@ function pickPrice(c, variant) {
   return e > 0 ? { value: e, cur: 'EUR' } : null;
 }
 const usd = p => (!p ? 0 : p.cur === 'EUR' ? p.value * EUR_TO_USD : p.value);
+// What one copy is worth in its condition.
+const valueOf = r => usd(r.price) * condMult(r.variant);
 const money = v => '$' + (v >= 100 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2));
 
 /* ---------------- Free reader (OCR on the device) ---------------- */
@@ -815,14 +828,25 @@ function shinyFact(v) {
   if (v.foil === 'reverse') return { ic: '🌈', say: `Your card is a Reverse Holo. It sparkles everywhere except the picture!${first}` };
   return v.first ? { ic: '🥇', say: 'Your card has the 1st Edition stamp. That makes it extra special!' } : null;
 }
-function valueFact(p) {
+function valueFact(p, variant) {
   if (!p) return { ic: '💰', say: "I couldn't find a price for this card." };
-  const v = usd(p), m = money(v);
-  if (v < 0.5) return { ic: '💰', say: "It's worth a few cents. But it's still awesome!" };
-  if (v < 5) return { ic: '💰', say: `It's worth about ${m}.` };
-  if (v < 25) return { ic: '💰', say: `It's worth about ${m}. Nice one!` };
-  if (v < 100) return { ic: '🤩', say: `It's worth about ${m}. Wow! Keep it safe!` };
-  return { ic: '🏆', say: `It's worth about ${m}! That's a treasure! Ask a grown-up to put it in a card sleeve.` };
+  const cond = variant && CONDITION[variant.cond];
+  const v = usd(p) * condMult(variant), m = money(v);
+  // In less-than-new shape, also say what it would be worth like new.
+  const likeNew = cond && cond.mult < 1 && usd(p) >= 0.5 ? ` If it were like new, it would be about ${money(usd(p))}.` : '';
+  const shape = cond && cond.mult < 1 ? ' in its shape' : '';
+  if (v < 0.5) return { ic: '💰', say: `It's worth a few cents${shape}. But it's still awesome!${likeNew}` };
+  if (v < 5) return { ic: '💰', say: `It's worth about ${m}${shape}.${likeNew}` };
+  if (v < 25) return { ic: '💰', say: `It's worth about ${m}${shape}. Nice one!${likeNew}` };
+  if (v < 100) return { ic: '🤩', say: `It's worth about ${m}${shape}. Wow! Keep it safe!${likeNew}` };
+  return { ic: '🏆', say: `It's worth about ${m}${shape}! That's a treasure! Ask a grown-up to put it in a card sleeve.${likeNew}` };
+}
+function conditionFact(variant) {
+  const cond = variant && CONDITION[variant.cond];
+  if (!cond) return null;
+  const tips = { nm: 'Keep it in a sleeve to keep it that way!', lp: 'A card sleeve will help protect it.', mp: 'A card sleeve will stop more scratches.',
+                 hp: "It's been loved a lot!", dmg: "It's still part of your collection!" };
+  return { ic: cond.e, say: `Your card is ${cond.label.toLowerCase()}. ${tips[variant.cond]}` };
 }
 function dateFact(iso) {
   if (!iso) return null;
@@ -866,35 +890,46 @@ function kidFacts(card, price, variant) {
   }
   const d = dateFact(card.releaseDate); if (d) f.push(d);
   const r = rarityFact(card.rarity); if (r) f.push(r);
-  f.push(valueFact(price));
+  const cf = conditionFact(variant); if (cf) f.push(cf);
+  f.push(valueFact(price, variant));
   return f;
 }
 
-/* ---------------- Reading out loud (kid voice) ---------------- */
-// iPhones have no real child voice, so we raise the pitch of a built-in voice.
-// Speech must start straight from a tap, short pieces are more reliable, and
-// cancel() right before speak() can make Safari drop the speech.
-const KID_PITCH = 1.7, KID_RATE = 1.05;
-const BOYISH = /Aaron|Reed|Rocko|Eddy|Junior|Fred|Nathan|Evan|Alex|Tom|Daniel|Arthur|Oliver|Rishi|Gordon|Lee|Aidan/i;
+/* ---------------- Reading out loud (natural voices only) ---------------- */
+// Only Apple's natural voices are offered: Premium and Enhanced first, then the
+// standard human voices. Novelty and robotic voices are left out, and the voice is
+// never pitch-shifted. Speech must start straight from a tap, short pieces are more
+// reliable, and cancel() right before speak() can make Safari drop the speech.
+const SPEAK_RATE = 0.95;
+const ROBOTIC = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Junior|Kathy|Organ|Ralph|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|Hysterical|Deranged|Pipe Organ|Princess|Hysteria)\b/i;
+const NATURAL = /^(Ava|Zoe|Evan|Nathan|Samantha|Allison|Susan|Tom|Joelle|Noelle|Alex|Aaron|Nicky|Serena|Kate|Oliver|Daniel|Arthur|Martha|Jamie|Stephanie|Karen|Lee|Matilda|Moira|Tessa|Fiona|Rishi|Isha|Catherine|Gordon|Google)/i;
+const PREFERRED = ['Ava', 'Zoe', 'Evan', 'Nathan', 'Joelle', 'Noelle', 'Tom', 'Allison', 'Samantha', 'Susan', 'Alex'];
 let voices = [], speakingNow = false, utterances = [];
-const englishVoices = () => voices.filter(v => /^en/i.test(v.lang));
-function defaultVoice() {
-  const en = englishVoices();
-  return en.find(v => /^en[-_]US/i.test(v.lang) && BOYISH.test(v.name) && !/Junior/i.test(v.name))
-      || en.find(v => BOYISH.test(v.name) && !/Junior/i.test(v.name))
-      || en.find(v => /^en[-_]US/i.test(v.lang)) || en[0] || null;
+function voiceQuality(v) {
+  const id = (v.voiceURI || '') + ' ' + v.name;
+  if (ROBOTIC.test(v.name) || /eloquence|speech\.synthesis\.voice/i.test(v.voiceURI || '')) return 0;
+  if (/premium/i.test(id)) return 3;
+  if (/enhanced/i.test(id)) return 2;
+  return NATURAL.test(v.name) ? 1 : 0;
+}
+const QUALITY_LABEL = { 3: '⭐⭐ Premium', 2: '⭐ Enhanced', 1: 'Standard' };
+const prefRank = v => { const i = PREFERRED.findIndex(p => v.name.startsWith(p)); return i < 0 ? 99 : i; };
+function goodVoices() {
+  return voices.filter(v => /^en/i.test(v.lang) && voiceQuality(v) > 0)
+    .sort((a, b) => voiceQuality(b) - voiceQuality(a) || (/^en[-_]US/i.test(b.lang) - /^en[-_]US/i.test(a.lang)) || prefRank(a) - prefRank(b) || a.name.localeCompare(b.name));
 }
 function chosenVoice() {
+  const good = goodVoices();
   const name = store.get('ck-voice');
-  return (name && voices.find(v => v.name === name)) || defaultVoice();
+  return (name && good.find(v => v.voiceURI === name || v.name === name)) || good[0] || null;
 }
-const chosenPitch = () => parseFloat(store.get('ck-pitch', String(KID_PITCH))) || KID_PITCH;
 function loadVoices() {
   if (!('speechSynthesis' in window)) return;
   voices = speechSynthesis.getVoices();
   fillVoicePicker();
 }
 if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.addEventListener('voiceschanged', loadVoices); }
+store.set('ck-pitch', null); // the old pitch setting is gone
 
 function stopSpeaking() {
   if ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
@@ -905,7 +940,7 @@ function speak(text) {
   if (!('speechSynthesis' in window)) return toast("Reading out loud isn't available here 😢");
   if (speakingNow) return stopSpeaking();
   if (!voices.length) loadVoices();
-  const synth = speechSynthesis, voice = chosenVoice(), pitch = chosenPitch();
+  const synth = speechSynthesis, voice = chosenVoice();
   const parts = String(text).match(/[^.!?]+[.!?]*/g) || [text];
   let started = false;
   speakingNow = true;
@@ -913,7 +948,7 @@ function speak(text) {
     const u = new SpeechSynthesisUtterance(p.trim());
     if (voice) u.voice = voice;
     u.lang = voice ? voice.lang : 'en-US';
-    u.rate = KID_RATE; u.pitch = pitch; u.volume = 1;
+    u.rate = SPEAK_RATE; u.pitch = 1; u.volume = 1;
     u.onstart = () => { started = true; };
     if (i === parts.length - 1) u.onend = () => stopSpeaking();
     u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') stopSpeaking(); };
@@ -932,17 +967,15 @@ function speak(text) {
 
 function fillVoicePicker() {
   const sel = $('#voiceSel'); if (!sel) return;
-  const current = chosenVoice();
-  const en = englishVoices().slice().sort((a, b) => (BOYISH.test(b.name) - BOYISH.test(a.name)) || a.name.localeCompare(b.name));
-  sel.innerHTML = en.length ? en.map(v => `<option value="${esc(v.name)}"${current && v.name === current.name ? ' selected' : ''}>${esc(v.name)} (${esc(v.lang)})${BOYISH.test(v.name) ? ' 👦' : ''}</option>`).join('')
+  const good = goodVoices(), current = chosenVoice();
+  sel.innerHTML = good.length
+    ? good.map(v => `<option value="${esc(v.voiceURI || v.name)}"${current && v === current ? ' selected' : ''}>${esc(v.name.replace(/\s*\((Enhanced|Premium)\)/i, ''))}: ${QUALITY_LABEL[voiceQuality(v)]}${/^en[-_]US/i.test(v.lang) ? '' : ' (' + esc(v.lang) + ')'}</option>`).join('')
     : '<option>Default voice</option>';
-  $('#pitchIn').value = chosenPitch();
-  $('#pitchVal').textContent = chosenPitch().toFixed(2);
+  $('#voiceTip').style.fontSize = good.some(v => voiceQuality(v) >= 2) ? '' : '17px';
 }
 $('#voiceSel').addEventListener('change', e => store.set('ck-voice', e.target.value));
-$('#pitchIn').addEventListener('input', e => { store.set('ck-pitch', e.target.value); $('#pitchVal').textContent = parseFloat(e.target.value).toFixed(2); });
-$('#voiceTry').addEventListener('click', () => { stopSpeaking(); speak("Hi! I'm your card buddy! Let's look at some awesome Pokémon cards!"); });
-$('#voiceReset').addEventListener('click', () => { store.set('ck-voice', null); store.set('ck-pitch', null); fillVoicePicker(); toast('Kid voice is back! 👦'); });
+$('#voiceTry').addEventListener('click', () => { stopSpeaking(); speak("Hi! I'm your card buddy. Let's look at some awesome Pokémon cards!"); });
+$('#voiceReset').addEventListener('click', () => { store.set('ck-voice', null); fillVoicePicker(); toast('Using the best voice on this device 🗣️'); });
 
 /* ---------------- Little helpers ---------------- */
 function show(id) {
@@ -1018,11 +1051,15 @@ const GROUPS = {
     return [String(dec), `📅 ${dec}s`];
   },
   lang: r => (r.lang === 'ja' ? ['2', '🇯🇵 Japanese cards'] : ['1', '🇺🇸 English cards']),
+  shape: r => {
+    const k = r.variant && r.variant.cond, order = ['nm', 'lp', 'mp', 'hp', 'dmg'];
+    return CONDITION[k] ? [String(order.indexOf(k)), `${CONDITION[k].e} ${CONDITION[k].label}`] : ['9', '❓ Not sure yet'];
+  },
   extras: r => (r.count > 1 ? ['1', '🔁 Extras to trade (I have 2 or more)'] : ['2', '🃏 One of each']),
 };
 const SORTS = {
   new: (a, b) => b.addedAt - a.addedAt,
-  value: (a, b) => usd(b.price) - usd(a.price),
+  value: (a, b) => valueOf(b) - valueOf(a),
   hp: (a, b) => (b.card.hp || 0) - (a.card.hp || 0),
   attack: (a, b) => maxDamage(b.card) - maxDamage(a.card),
   old: (a, b) => String(a.card.releaseDate || '9999').localeCompare(String(b.card.releaseDate || '9999')),
@@ -1032,7 +1069,7 @@ const SORTS = {
 function tileHTML(r) {
   const src = r.card.thumb || (r.photo ? photoURL(r.photo) : '');
   const tag = r.variant && FOIL[r.variant.foil] && FOIL[r.variant.foil].tag;
-  const sub = r.price ? money(usd(r.price)) : '';
+  const sub = r.price ? money(valueOf(r)) : '';
   return `<button class="tile" data-id="${esc(r.id)}" style="--tc:${typeColor(r.card)}">
     ${r.count > 1 ? `<span class="badge">×${r.count}</span>` : ''}
     ${r.lang === 'ja' ? '<span class="flag">🇯🇵</span>' : ''}
@@ -1047,7 +1084,7 @@ async function renderHome() {
   objectURLs.forEach(URL.revokeObjectURL); objectURLs = [];
   const all = await DB.all();
   const count = all.reduce((n, r) => n + r.count, 0);
-  const total = all.reduce((n, r) => n + usd(r.price) * r.count, 0);
+  const total = all.reduce((n, r) => n + valueOf(r) * r.count, 0);
   $('#statCount').textContent = `🃏 ${count} card${count === 1 ? '' : 's'}`;
   $('#statValue').textContent = `💰 about ${money(total)}`;
   document.querySelectorAll('#sorts .chip').forEach(c => c.classList.toggle('on', c.dataset.sort === sortMode));
@@ -1500,7 +1537,7 @@ function renderTypeName() {
   };
 }
 
-/* ---------------- Questions after the scan: shiny? 1st Edition? ---------------- */
+/* ---------------- Questions after the scan: shiny? 1st Edition? what shape? ---------------- */
 async function askQuestions(id, lang, opts = {}) {
   show('scan');
   scanBody().innerHTML = '<div class="empty"><div class="wiggle">⭐</div><br>Getting your card…</div>';
@@ -1515,12 +1552,12 @@ async function askQuestions(id, lang, opts = {}) {
   const askFirst = !!(v && v.firstEdition);
   let foil = foils.length === 1 ? foils[0] : (foils.includes(pre.foil) ? pre.foil : null);
   let first = askFirst ? (typeof pre.first === 'boolean' ? pre.first : null) : false;
-  if (foils.length === 1 && !askFirst) return done({ foil: foils[0], first: false });
+  let cond = CONDITION[pre.cond] ? pre.cond : null;
 
   const name = raw.name;
   const render = () => {
     scanBody().innerHTML = `
-      <h2 class="title-white fun-title">A quick question! 🤔</h2>
+      <h2 class="title-white fun-title">${foils.length > 1 || askFirst ? 'A few quick questions! 🤔' : 'A quick question! 🤔'}</h2>
       <div class="panel">
         <div class="q-card">
           ${raw.image ? `<img src="${esc(raw.image + '/low.webp')}" alt="">` : placeholder(name)}
@@ -1538,11 +1575,15 @@ async function askQuestions(id, lang, opts = {}) {
             <button class="opt ${first === true ? 'on' : ''}" data-first="yes"><span class="e">🥇</span><span>Yes</span></button>
             <button class="opt ${first === false ? 'on' : ''}" data-first="no"><span class="e">🙅</span><span>No</span></button>
           </div>` : ''}
+        <h3 style="margin-top:14px">What shape is your card in?</h3>
+        <p class="fine" style="margin-top:-4px">Look closely at the corners, edges, and the front. Cards in better shape are worth more.</p>
+        ${Object.entries(CONDITION).map(([k, c]) => `<button class="opt ${cond === k ? 'on' : ''}" data-cond="${k}"><span class="e">${c.e}</span><span>${esc(c.label)}<small>${esc(c.help)}</small></span></button>`).join('')}
       </div>
-      <button class="big yellow" id="qDone" ${foil && first !== null ? '' : 'disabled'}>✅ ${opts.onDone ? 'Save' : 'Add My Card!'}</button>`;
+      <button class="big yellow" id="qDone" ${foil && first !== null && cond ? '' : 'disabled'}>✅ ${opts.onDone ? 'Save' : 'Add My Card!'}</button>`;
     scanBody().querySelectorAll('[data-foil]').forEach(b => b.onclick = () => { foil = b.dataset.foil; render(); });
     scanBody().querySelectorAll('[data-first]').forEach(b => b.onclick = () => { first = b.dataset.first === 'yes'; render(); });
-    $('#qDone').onclick = () => done({ foil, first: !!first });
+    scanBody().querySelectorAll('[data-cond]').forEach(b => b.onclick = () => { cond = b.dataset.cond; render(); $('#qDone').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+    $('#qDone').onclick = () => done({ foil, first: !!first, cond });
   };
   render();
 }
@@ -1610,6 +1651,7 @@ async function showDetail(id) {
   if (v && FOIL[v.foil] && FOIL[v.foil].tag) tags.push(`<span class="tag shiny">${esc(FOIL[v.foil].tag)}</span>`);
   if (v && v.first) tags.push('<span class="tag shiny">🥇 1st Edition</span>');
   if (v && v.foil === 'normal') tags.push('<span class="tag">⚪ Not shiny</span>');
+  if (v && CONDITION[v.cond]) tags.push(`<span class="tag">${CONDITION[v.cond].e} ${esc(CONDITION[v.cond].label)}</span>`);
   if (c.types[0]) tags.push(`<span class="tag">${TYPE_EMOJI[c.types[0]] || ''} ${esc(c.types[0])}</span>`);
   if (c.hp) tags.push(`<span class="tag">❤️ ${esc(c.hp)} HP</span>`);
   $('#detailBody').innerHTML = `
@@ -1632,7 +1674,7 @@ async function showDetail(id) {
         <div class="panel"><ul class="facts">
           ${facts.map(f => `<li><span class="ic">${f.ic}</span><span>${esc(f.show || f.say)}</span></li>`).join('')}
         </ul></div>
-        <button class="big white small" id="shinyBtn">✨ ${v ? 'Change Shiny Type' : 'Is It Shiny? Tell Me!'}</button>
+        <button class="big white small" id="shinyBtn">${v && v.cond ? '✏️ Change Shiny or Shape' : '✨ Tell Me: Shiny? What Shape?'}</button>
         <div class="panel fine">
           ${c.setName ? `From the <b>${esc(c.setName)}</b> set · #${esc(c.number)}${c.setTotal ? '/' + esc(c.setTotal) : ''}<br>` : ''}
           ${c.illustrator ? `Art by ${esc(c.illustrator)}<br>` : ''}
