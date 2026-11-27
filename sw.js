@@ -1,7 +1,7 @@
 // Lets Card Keeper open without internet once it's hosted on https.
 // The app itself: network first, saved copy when offline.
 // Card pictures and the font: saved copy first, so the collection still looks right offline.
-const SHELL = 'ck-shell-v2';
+const SHELL = 'ck-shell-v3';
 const SAVED = 'ck-images';
 const FILES = ['./', './index.html', './manifest.json', './icon-180.png', './icon-512.png'];
 const SAVE_HOSTS = ['assets.tcgdex.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];

@@ -38,7 +38,8 @@
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     -webkit-user-select: none; user-select: none;
   }
-  button { font: inherit; color: inherit; cursor: pointer; }
+  button, select, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
   .screen { display: none; min-height: 100vh; padding: 16px 16px 150px; max-width: 1100px; margin: 0 auto; }
   .screen.on { display: block; }
 
@@ -53,10 +54,14 @@
   .bubble { border-radius: 999px; padding: 10px 18px; font-size: 21px; font-weight: 700; }
   .bubble.y { background: var(--yellow); box-shadow: 0 5px 0 var(--yellow-d); }
   .bubble.p { background: var(--pink); color: #fff; box-shadow: 0 5px 0 var(--pink-d); }
-  .sorts { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-  .chip { border: 0; border-radius: 999px; padding: 9px 16px; font-size: 18px; font-weight: 600; background: rgba(255,255,255,.3); color: #fff; }
+  .rowlabel { color: #fff; font-weight: 700; font-size: 17px; margin: 4px 0 6px; text-shadow: 0 2px 0 rgba(42,33,88,.25); }
+  .chips { display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; border: 0; border-radius: 999px; padding: 9px 15px; font-size: 17px; font-weight: 600; background: rgba(255,255,255,.3); color: #fff; }
   .chip.on { background: #fff; color: var(--purple); box-shadow: 0 4px 0 rgba(42,33,88,.2); }
 
+  .group-h { display: flex; align-items: center; gap: 10px; margin: 18px 0 10px; color: #fff; font-size: 24px; font-weight: 700; text-shadow: 0 2px 0 rgba(42,33,88,.3); }
+  .group-h .n { background: rgba(255,255,255,.3); border-radius: 999px; padding: 2px 12px; font-size: 18px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
   .tile { position: relative; background: #fff; border: 5px solid var(--tc, #fff); border-radius: 22px; padding: 7px; text-align: center; box-shadow: 0 7px 0 rgba(42,33,88,.22); }
   .tile:active { transform: translateY(3px) rotate(-1deg); box-shadow: 0 3px 0 rgba(42,33,88,.22); }
@@ -68,10 +73,12 @@
   .tile .sub { font-size: 14px; color: #6b6491; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tile .badge { position: absolute; top: -10px; right: -10px; background: var(--pink); color: #fff; border: 4px solid #fff; border-radius: 999px; min-width: 44px; height: 44px; display: grid; place-items: center; font-weight: 700; font-size: 18px; box-shadow: 0 3px 0 var(--pink-d); }
   .tile .flag { position: absolute; top: -10px; left: -10px; z-index: 1; font-size: 20px; line-height: 1; background: #fff; border-radius: 999px; padding: 7px 8px; box-shadow: 0 3px 0 rgba(42,33,88,.25); }
+  .tile .shine { position: absolute; bottom: 62px; right: 2px; z-index: 1; font-size: 13px; font-weight: 700; background: linear-gradient(90deg, #fff59d, #ffb3e6, #a0e9ff); border-radius: 999px; padding: 4px 9px; box-shadow: 0 2px 0 rgba(42,33,88,.25); }
 
   .big { display: block; width: 100%; border: 0; border-radius: 24px; padding: 18px; font-size: 24px; font-weight: 700; margin: 0 0 16px; }
   .big:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.2) !important; }
   .big.small { font-size: 19px; padding: 14px; }
+  .big:disabled { opacity: .45; }
   .yellow { background: var(--yellow); box-shadow: 0 6px 0 var(--yellow-d); }
   .pink   { background: var(--pink); color: #fff; box-shadow: 0 6px 0 var(--pink-d); }
   .mint   { background: var(--mint); box-shadow: 0 6px 0 var(--mint-d); }
@@ -84,31 +91,47 @@
   .back { border: 0; background: rgba(255,255,255,.3); color: #fff; border-radius: 999px; padding: 11px 20px; font-size: 20px; font-weight: 600; margin-bottom: 14px; }
   .panel { background: #fff; border-radius: 28px; padding: 20px; box-shadow: 0 8px 0 rgba(42,33,88,.22); margin-bottom: 18px; }
   .panel p { font-size: 20px; line-height: 1.4; margin: 6px 0 14px; }
+  .panel h3 { margin: 0 0 10px; font-size: 22px; }
   .empty { color: #fff; text-align: center; font-size: 25px; font-weight: 600; padding: 40px 10px; line-height: 1.5; text-shadow: 0 2px 0 rgba(42,33,88,.25); }
   .empty .mascot { width: 140px; height: 140px; border-radius: 32px; display: block; margin: 0 auto 16px; box-shadow: 0 8px 0 rgba(42,33,88,.25); animation: bob2 2.4s ease-in-out infinite; }
   @keyframes bob2 { 50% { transform: translateY(-8px) rotate(3deg); } }
 
-  /* language choice */
   .lang { display: flex; gap: 10px; margin-bottom: 14px; }
   .langbtn { flex: 1; border: 0; border-radius: 18px; padding: 12px 8px; font-size: 18px; font-weight: 600; background: rgba(255,255,255,.3); color: #fff; }
   .langbtn.on { background: #fff; color: var(--purple); box-shadow: 0 5px 0 #c8c3ff; }
+  .ai-pill { display: inline-block; background: linear-gradient(90deg, #fff59d, #ffb3e6, #a0e9ff); color: var(--ink); border-radius: 999px; padding: 6px 14px; font-size: 16px; font-weight: 700; margin-bottom: 12px; box-shadow: 0 3px 0 rgba(42,33,88,.2); }
 
   /* live camera */
   .viewfinder { position: relative; width: 100%; max-width: 520px; margin: 0 auto 12px; aspect-ratio: 3 / 4; max-height: 62vh;
     border-radius: 30px; overflow: hidden; background: #2a2158; border: 5px solid #fff; box-shadow: 0 8px 0 rgba(42,33,88,.25); }
   .viewfinder video { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .guide { position: absolute; top: 50%; left: 50%; height: 86%; aspect-ratio: 63 / 88; transform: translate(-50%, -50%);
-    border-radius: 20px; box-shadow: 0 0 0 999px rgba(42,33,88,.42); }
-  .guide i { position: absolute; width: 46px; height: 46px; border: 0 solid var(--yellow); animation: pulse 1.2s ease-in-out infinite; }
-  .guide i:nth-child(1) { top: -4px; left: -4px; border-top-width: 8px; border-left-width: 8px; border-top-left-radius: 20px; }
-  .guide i:nth-child(2) { top: -4px; right: -4px; border-top-width: 8px; border-right-width: 8px; border-top-right-radius: 20px; }
-  .guide i:nth-child(3) { bottom: -4px; left: -4px; border-bottom-width: 8px; border-left-width: 8px; border-bottom-left-radius: 20px; }
-  .guide i:nth-child(4) { bottom: -4px; right: -4px; border-bottom-width: 8px; border-right-width: 8px; border-bottom-right-radius: 20px; }
+  .guide { position: absolute; top: 46%; left: 50%; height: 72%; aspect-ratio: 63 / 88; transform: translate(-50%, -50%);
+    border-radius: 18px; box-shadow: 0 0 0 999px rgba(42,33,88,.42); }
+  .guide i { position: absolute; width: 42px; height: 42px; border: 0 solid var(--yellow); animation: pulse 1.2s ease-in-out infinite; }
+  .guide i:nth-child(1) { top: -4px; left: -4px; border-top-width: 7px; border-left-width: 7px; border-top-left-radius: 18px; }
+  .guide i:nth-child(2) { top: -4px; right: -4px; border-top-width: 7px; border-right-width: 7px; border-top-right-radius: 18px; }
+  .guide i:nth-child(3) { bottom: -4px; left: -4px; border-bottom-width: 7px; border-left-width: 7px; border-bottom-left-radius: 18px; }
+  .guide i:nth-child(4) { bottom: -4px; right: -4px; border-bottom-width: 7px; border-right-width: 7px; border-bottom-right-radius: 18px; }
   @keyframes pulse { 50% { opacity: .55; } }
-  .scanline { position: absolute; left: 20%; right: 20%; top: 10%; height: 5px; border-radius: 5px;
+  .scanline { position: absolute; left: 24%; right: 24%; top: 12%; height: 5px; border-radius: 5px;
     background: linear-gradient(90deg, transparent, var(--mint), transparent); animation: sweep 1.8s ease-in-out infinite alternate; }
-  @keyframes sweep { to { top: 88%; } }
+  @keyframes sweep { to { top: 80%; } }
+  .snap { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); border: 5px solid #fff; border-radius: 999px;
+    background: var(--yellow); box-shadow: 0 5px 0 var(--yellow-d); font-size: 22px; font-weight: 700; padding: 10px 26px; }
+  .snap:active { transform: translate(-50%, 3px); }
+  .snap:disabled { opacity: .6; }
   .status { text-align: center; color: #fff; font-size: 22px; font-weight: 600; min-height: 2.8em; line-height: 1.3; text-shadow: 0 2px 0 rgba(42,33,88,.3); }
+
+  /* questions */
+  .q-card { display: flex; gap: 14px; align-items: center; margin-bottom: 16px; }
+  .q-card img, .q-card .ph { width: 92px; aspect-ratio: 245/342; border-radius: 10px; flex: none; object-fit: contain; }
+  .q-card .ph b { font-size: 26px; }
+  .q-card .q-name { font-size: 24px; font-weight: 700; }
+  .opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 4px solid #ecebff; background: #fff; border-radius: 20px; padding: 12px 14px; margin-bottom: 10px; font-size: 19px; font-weight: 600; }
+  .opt .e { font-size: 32px; width: 44px; text-align: center; flex: none; }
+  .opt small { display: block; font-weight: 500; color: #6b6491; font-size: 15px; }
+  .opt.on { border-color: var(--purple); background: #f3edff; box-shadow: 0 4px 0 var(--purple-d); }
+  .ai-guess { font-size: 15px; color: var(--purple); font-weight: 700; margin: -4px 0 10px; }
 
   .photo-prev { display: block; max-width: 220px; max-height: 260px; margin: 0 auto 14px; border-radius: 16px; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
   .bar { height: 22px; background: #ecebff; border-radius: 999px; overflow: hidden; margin: 10px 0; }
@@ -117,7 +140,9 @@
   .wiggle { display: inline-block; animation: wig 1s ease-in-out infinite; font-size: 60px; }
   @keyframes wig { 50% { transform: rotate(-15deg) scale(1.1); } }
 
-  .search { width: 100%; font: inherit; font-size: 22px; padding: 16px; border-radius: 18px; border: 4px solid #dcd8ff; margin-bottom: 14px; -webkit-user-select: text; user-select: text; }
+  .search, .field { width: 100%; font-size: 20px; padding: 14px; border-radius: 16px; border: 4px solid #dcd8ff; margin-bottom: 12px; background: #fff; -webkit-user-select: text; user-select: text; }
+  .search { font-size: 22px; padding: 16px; }
+  input[type=range] { width: 100%; accent-color: var(--purple); margin-bottom: 12px; }
 
   .detail-wrap { display: block; }
   @media (min-width: 760px) { .detail-wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 24px; align-items: start; } }
@@ -125,6 +150,9 @@
   .detail-img.ph { aspect-ratio: 245 / 342; font-size: 22px; }
   .detail-name { font-size: 42px; margin: 0; line-height: 1.1; }
   .detail-ja { color: #fff; font-size: 24px; font-weight: 600; margin: 6px 0 0; opacity: .95; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .tag { background: #fff; border-radius: 999px; padding: 6px 12px; font-size: 16px; font-weight: 700; box-shadow: 0 3px 0 rgba(42,33,88,.2); }
+  .tag.shiny { background: linear-gradient(90deg, #fff59d, #ffb3e6, #a0e9ff); }
   .facts { margin: 0; padding: 0; }
   .facts li { list-style: none; display: flex; gap: 14px; align-items: center; font-size: 21px; line-height: 1.35; padding: 10px 0; border-bottom: 3px dotted #ecebff; }
   .facts li:last-child { border-bottom: 0; }
@@ -148,7 +176,7 @@
 </head>
 <body>
 
-<!-- ============ HOME: the collection ============ -->
+<!-- ============ HOME: the card chest ============ -->
 <section id="home" class="screen on">
   <header class="top">
     <h1 class="fun-title">⭐ My Cards</h1>
@@ -158,13 +186,30 @@
     <div class="bubble y" id="statCount">🃏 0 cards</div>
     <div class="bubble p" id="statValue">💰 $0</div>
   </div>
-  <div class="sorts" id="sorts">
-    <button class="chip on" data-sort="new">🆕 Newest</button>
-    <button class="chip" data-sort="value">💰 Most Valuable</button>
-    <button class="chip" data-sort="old">📅 Oldest Card</button>
-    <button class="chip" data-sort="name">🔤 A to Z</button>
+  <div id="controls">
+    <div class="rowlabel">📦 Group my cards by</div>
+    <div class="chips" id="groups">
+      <button class="chip on" data-group="none">🃏 All</button>
+      <button class="chip" data-group="type">🔥 Type</button>
+      <button class="chip" data-group="shiny">✨ Shiny</button>
+      <button class="chip" data-group="rarity">🌟 Rarity</button>
+      <button class="chip" data-group="hp">❤️ HP</button>
+      <button class="chip" data-group="stage">🐣 Evolution</button>
+      <button class="chip" data-group="age">📅 Year</button>
+      <button class="chip" data-group="lang">🇯🇵 Language</button>
+      <button class="chip" data-group="extras">🔁 Extras</button>
+    </div>
+    <div class="rowlabel">↕️ Order</div>
+    <div class="chips" id="sorts">
+      <button class="chip on" data-sort="new">🆕 Newest</button>
+      <button class="chip" data-sort="value">💰 Most Valuable</button>
+      <button class="chip" data-sort="hp">❤️ Most HP</button>
+      <button class="chip" data-sort="attack">💥 Strongest</button>
+      <button class="chip" data-sort="old">📅 Oldest</button>
+      <button class="chip" data-sort="name">🔤 A to Z</button>
+    </div>
   </div>
-  <div id="grid" class="grid"></div>
+  <div id="collection"></div>
   <div id="empty" class="empty" hidden><img class="mascot" src="icon-180.png" alt="">No cards yet!<br>Tap the big yellow button<br>to add your first one 👇</div>
   <button class="big yellow fab" id="addBtn">📸 Add a Card</button>
 </section>
@@ -185,19 +230,49 @@
 <section id="grown" class="screen">
   <button class="back" data-go="home">⬅ Back</button>
   <h2 class="title-white fun-title">⚙️ For Grown-ups</h2>
+
   <div class="panel">
-    <p><b>Save a backup.</b> The cards are only stored on this device, in this browser. Save a backup now and then so nothing gets lost.</p>
+    <h3>🗣️ Reading voice</h3>
+    <p class="fine">iPhones don't come with a real child's voice, so the app makes a kid-style voice by raising the pitch of a built-in voice. Try a few and pick your favorite.</p>
+    <select class="field" id="voiceSel"></select>
+    <label class="fine" for="pitchIn">How high the voice is: <b id="pitchVal"></b></label>
+    <input type="range" id="pitchIn" min="1" max="2" step="0.05">
+    <div class="row2">
+      <button class="big yellow small" id="voiceTry">▶️ Try It</button>
+      <button class="big white small" id="voiceReset">↩️ Kid Voice</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>✨ Claude card reader (optional)</h3>
+    <p class="fine">The free reader in the app runs on this device. It can struggle with shiny or blurry cards. If you add a Claude API key, the app sends a picture of each card to Claude instead. Claude reads it much more reliably and can tell holo cards apart.</p>
+    <p class="fine"><b>Cost:</b> you pay Anthropic per scan, roughly 2¢ with Claude Opus 5.5 or well under 1¢ with Claude Haiku 5.5. Get a key at platform.claude.com and <b>set a monthly spend limit</b> there. The key is saved only in this browser on this device. Card pictures you scan are sent to Anthropic to be read.</p>
+    <input class="field" id="aiKeyIn" type="password" placeholder="Paste your Claude API key" autocomplete="off" autocorrect="off" spellcheck="false">
+    <select class="field" id="aiModelSel">
+      <option value="claude-opus-5-5">Claude Opus 5.5: most accurate (about 2¢ a scan)</option>
+      <option value="claude-haiku-5-5">Claude Haiku 5.5: cheaper (well under 1¢ a scan)</option>
+    </select>
+    <div class="row2">
+      <button class="big mint small" id="aiSave">💾 Save &amp; Test</button>
+      <button class="big white small" id="aiRemove">🗑️ Remove Key</button>
+    </div>
+    <p class="fine" id="aiStatus"></p>
+  </div>
+
+  <div class="panel">
+    <h3>💾 Backups</h3>
+    <p class="fine">The cards are only stored on this device, in this browser. Save a backup now and then so nothing gets lost.</p>
     <button class="big mint small" id="backupBtn">💾 Save a Backup</button>
     <button class="big white small" id="restoreBtn">📂 Restore from Backup</button>
   </div>
+
   <div class="panel">
     <p class="fine"><b>No sound from "Read It to Me"?</b> iPhones mute website sounds when the silent switch (or Action button) is set to silent. Turn silent mode off and turn the volume up.</p>
-    <p class="fine"><b>Camera.</b> "Add a Card" uses the live camera and keeps reading until it finds the card. If the camera was blocked, allow it for Safari in Settings › Apps › Safari › Camera, or use "Take a Picture" instead.</p>
-    <p class="fine"><b>Keep it on the Home Screen.</b> In Safari, tap Share › Add to Home Screen. It opens like an app, and Safari won't clear its saved cards after a week of not using it.</p>
-    <p class="fine"><b>Prices.</b> English cards use TCGplayer market prices for a near-mint card. When a card comes in several versions, the app shows the lowest. Japanese cards use Cardmarket (Europe) prices, changed from euros at a fixed rate, so they're rougher. Played or bent cards are worth less.</p>
+    <p class="fine"><b>Scanning tips.</b> Use good light, hold the phone about a hand-length from the card, and tilt the card so the shine doesn't hide the words. If the live scan has trouble, tap <b>📸 Snap!</b> to look harder at one picture. If the camera was blocked, allow it for Safari in Settings › Apps › Safari › Camera.</p>
+    <p class="fine"><b>Prices.</b> English cards use TCGplayer market prices for a near-mint card, in the version you picked (normal, holo, reverse holo, 1st Edition). Japanese cards use Cardmarket (Europe) prices, changed from euros at a fixed rate, so they're rougher. Played or bent cards are worth less.</p>
     <p class="fine"><b>Dates</b> are when the card's set first came out.</p>
-    <p class="fine"><b>Privacy.</b> Card reading happens on this device. Card info comes from the free TCGdex database. Photos stay on this device.</p>
-    <p class="fine">Pokémon and card images are © Nintendo / Creatures / GAME FREAK / The Pokémon Company. This is a personal, unofficial collection tracker.</p>
+    <p class="fine"><b>Keep it on the Home Screen.</b> In Safari, tap Share › Add to Home Screen, so Safari won't clear its saved cards after a week of not using it.</p>
+    <p class="fine">Pokémon and card images are © Nintendo / Creatures / GAME FREAK / The Pokémon Company. This is a personal, unofficial collection tracker. Card info from TCGdex.</p>
   </div>
 </section>
 
@@ -210,9 +285,9 @@
 'use strict';
 /* =====================================================================
    CARD KEEPER: show a Pokémon card to the camera, find out what it is,
-   and keep it in your collection. Works with English and Japanese cards.
+   and keep it in your card chest. Works with English and Japanese cards.
    Card info, dates and prices: TCGdex (https://tcgdex.dev), free, no key.
-   Card reading: Tesseract.js, which runs on the device.
+   Card reading: Tesseract.js on the device, or Claude if a grown-up adds a key.
    Collection: IndexedDB, which stays on the device.
    ===================================================================== */
 
@@ -220,14 +295,19 @@ const API_ROOT = 'https://api.tcgdex.net/v2/';
 const api = lang => API_ROOT + (lang === 'ja' ? 'ja' : 'en');
 const EUR_TO_USD = 1.08; // Japanese card prices come in euros
 const TESSERACT_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+const ANTHROPIC_SDK_URL = 'https://esm.sh/@anthropic-ai/sdk';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const enc = encodeURIComponent;
+const store = {
+  get: (k, d = '') => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } },
+  set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} },
+};
 
-let cardLang = (() => { try { return localStorage.getItem('ck-lang') || 'en'; } catch (e) { return 'en'; } })();
-function setLang(l) { cardLang = l; try { localStorage.setItem('ck-lang', l); } catch (e) {} }
+let cardLang = store.get('ck-lang', 'en');
+function setLang(l) { cardLang = l; store.set('ck-lang', l); }
 
 /* ---------------- Storage (IndexedDB) ---------------- */
 const DB = (() => {
@@ -260,13 +340,13 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
 const memo = new Map();
 async function getJSON(url) {
   if (memo.has(url)) return memo.get(url);
-  const p = fetch(url).then(r => { if (!r.ok) throw new Error('Card database error ' + r.status); return r.json(); });
+  const once = opts => fetch(url, opts).then(r => { if (!r.ok) throw new Error('Card database error ' + r.status); return r.json(); });
+  // If a saved copy is broken (or the network blipped), try once more with a fresh request.
+  const p = once().catch(() => sleep(400).then(() => once({ cache: 'reload' })));
   memo.set(url, p);
   p.catch(() => memo.delete(url));
   return p;
 }
-// Skip digital-only "TCG Pocket" cards. English cards need a picture; many older
-// Japanese cards have none, so those are kept (cards with pictures first).
 const isPocket = c => (c.image && c.image.includes('/tcgp/')) || /^(A\d|P-A)/.test(c.id);
 async function searchList(query, lang = 'en') {
   const list = (await getJSON(`${api(lang)}/cards?${query}`)).filter(c => c && !isPocket(c));
@@ -276,13 +356,11 @@ async function searchList(query, lang = 'en') {
 const fetchCard = (id, lang = 'en') => getJSON(`${api(lang)}/cards/${enc(id)}`);
 const fetchSet = (id, lang = 'en') => getJSON(`${api(lang)}/sets/${enc(id)}`);
 const thumbOf = c => (c && c.image ? c.image + '/low.webp' : '');
-const recId = (id, lang) => (lang === 'ja' ? 'ja:' + id : id);
 const setIdOf = c => c.id.slice(0, c.id.lastIndexOf('-'));
 
 const hasJapanese = s => /[぀-ヿ一-鿿]/.test(s);
 const toKatakana = s => s.replace(/[ぁ-ゖ]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60));
 
-// Which sets have N cards? ("4/102" means the set has 102.)
 const setsByTotal = {};
 async function setsWithTotal(total, lang) {
   if (!setsByTotal[lang]) {
@@ -296,7 +374,6 @@ async function setsWithTotal(total, lang) {
   return setsByTotal[lang].get(total) || new Set();
 }
 
-// For a Japanese card: the Pokémon's English name and Pokédex entry, found by its Pokédex number.
 async function englishInfo(raw) {
   const dex = raw.dexId && raw.dexId[0];
   if (!dex) return null;
@@ -337,9 +414,59 @@ function normalize(c, lang = 'en', en = null) {
   };
 }
 
-// English: lowest TCGplayer market price across versions (USD). Otherwise Cardmarket (EUR).
-function pickPrice(c) {
+/* ---------------- Shiny versions and prices ---------------- */
+// foil: 'normal' | 'holo' | 'reverse'; first: 1st Edition stamp
+const FOIL = {
+  normal:  { e: '⚪', label: 'Not shiny', tag: '', help: 'The card is plain, with no sparkle.' },
+  holo:    { e: '✨', label: 'Holo', tag: '✨ Holo', help: 'The picture of the Pokémon sparkles.' },
+  reverse: { e: '🌈', label: 'Reverse Holo', tag: '🌈 Reverse Holo', help: 'The card sparkles everywhere except the picture.' },
+};
+const variantKey = v => (v ? (v.foil || 'normal') + (v.first ? '-1st' : '') : '');
+const recKey = (id, lang, v) => (lang === 'ja' ? 'ja:' : '') + id + (v ? '|' + variantKey(v) : '');
+
+const marketOf = obj => {
+  if (!obj || typeof obj !== 'object') return 0;
+  for (const v of Object.values(obj)) if (v && typeof v === 'object' && (v.marketPrice || v.midPrice) > 0) return v.marketPrice || v.midPrice;
+  return 0;
+};
+const TP_KEYS = {
+  normal: ['normal', 'unlimited-normal', 'unlimited'], holo: ['holofoil', 'unlimited-holofoil'], reverse: ['reverse-holofoil'],
+  'normal-1st': ['1st-edition-normal', '1st-edition'], 'holo-1st': ['1st-edition-holofoil', '1st-edition'], 'reverse-1st': [],
+};
+// A TCGplayer price block lists every version, so pick the one that matches by name.
+function tpPrice(tp, type, first) {
+  if (!tp) return 0;
+  for (const k of TP_KEYS[type + (first ? '-1st' : '')]) {
+    const v = tp[k];
+    if (v && (v.marketPrice || v.midPrice) > 0) return v.marketPrice || v.midPrice;
+  }
+  const versions = Object.keys(tp).filter(k => tp[k] && typeof tp[k] === 'object');
+  return versions.length === 1 && !first ? marketOf(tp) : 0; // only one version listed: that's the one
+}
+function pickPrice(c, variant) {
   const p = c.pricing || {};
+  if (variant) {
+    const type = variant.foil === 'reverse' ? 'reverse' : variant.foil === 'holo' ? 'holo' : 'normal';
+    const matches = (c.variants_detailed || []).filter(d => d.type === type &&
+      (variant.first ? (d.stamp || []).includes('1st-edition') : !(d.stamp || []).length));
+    for (const d of matches) {
+      const tp = tpPrice(d.pricing && d.pricing.tcgplayer, type, variant.first);
+      if (tp) return { value: tp, cur: 'USD' };
+    }
+    const top = tpPrice(p.tcgplayer, type, variant.first);
+    if (top) return { value: top, cur: 'USD' };
+    for (const d of matches) {
+      const cm = d.pricing && d.pricing.cardmarket;
+      const e = cm && (cm.avg30 || cm.avg || cm.trend);
+      if (e > 0) return { value: e, cur: 'EUR' };
+    }
+    const cm = p.cardmarket;
+    if (cm && !p.tcgplayer) {
+      const e = type === 'reverse' ? (cm['avg30-holo'] || cm['avg-holo'] || cm['trend-holo']) : (cm.avg30 || cm.avg || cm.trend);
+      if (e > 0) return { value: e, cur: 'EUR' };
+    }
+  }
+  // No version picked (or no price for it): lowest TCGplayer price, else Cardmarket.
   const vals = [];
   if (p.tcgplayer) for (const v of Object.values(p.tcgplayer)) {
     if (v && typeof v === 'object') { const x = v.marketPrice || v.midPrice; if (x > 0) vals.push(x); }
@@ -352,7 +479,7 @@ function pickPrice(c) {
 const usd = p => (!p ? 0 : p.cur === 'EUR' ? p.value * EUR_TO_USD : p.value);
 const money = v => '$' + (v >= 100 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2));
 
-/* ---------------- Reading cards (OCR) ---------------- */
+/* ---------------- Free reader (OCR on the device) ---------------- */
 const workers = {};
 let ocrProgress = null;
 function loadScript(src) {
@@ -367,7 +494,10 @@ function getWorker(lang) {
   if (!workers[key]) {
     workers[key] = (async () => {
       if (!window.Tesseract) await loadScript(TESSERACT_URL);
-      return Tesseract.createWorker(key === 'ja' ? ['jpn', 'eng'] : 'eng', 1, { logger: m => ocrProgress && ocrProgress(m) });
+      const w = await Tesseract.createWorker(key === 'ja' ? ['jpn', 'eng'] : 'eng', 1, { logger: m => ocrProgress && ocrProgress(m) });
+      // Cards have words scattered around, so look for text everywhere instead of in paragraphs.
+      await w.setParameters({ tessedit_pageseg_mode: '11' });
+      return w;
     })();
     workers[key].catch(() => { delete workers[key]; });
   }
@@ -382,17 +512,17 @@ function loadImage(file) {
     img.src = URL.createObjectURL(file);
   });
 }
-function scaled(src, max, sw, sh) {
-  const w0 = sw || src.naturalWidth || src.videoWidth || src.width, h0 = sh || src.naturalHeight || src.videoHeight || src.height;
+const dims = src => [src.naturalWidth || src.videoWidth || src.width, src.naturalHeight || src.videoHeight || src.height];
+function scaled(src, max) {
+  const [w0, h0] = dims(src);
   const s = Math.min(1, max / Math.max(w0, h0));
   const c = document.createElement('canvas');
   c.width = Math.round(w0 * s); c.height = Math.round(h0 * s);
   c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
   return c;
 }
-const toJpeg = (src, max) => new Promise(res => scaled(src, max).toBlob(res, 'image/jpeg', 0.82));
+const toJpeg = (src, max, q = 0.82) => new Promise(res => scaled(src, max).toBlob(res, 'image/jpeg', q));
 
-// Gray + stretch contrast so the text stands out.
 function boostContrast(c) {
   const ctx = c.getContext('2d');
   const d = ctx.getImageData(0, 0, c.width, c.height), px = d.data;
@@ -412,31 +542,28 @@ function boostContrast(c) {
   ctx.putImageData(d, 0, 0);
   return c;
 }
-// A closer look at the bottom of a picture, where the small number is printed.
-function bottomStrip(src, frac = 0.45, maxW = 2400) {
-  const W = src.naturalWidth || src.width, H = src.naturalHeight || src.height;
-  const sy = Math.round(H * (1 - frac)), sh = H - sy, k = Math.min(2.5, maxW / W);
+// A close look at a band of the picture (top = the name, bottom = the number).
+function strip(src, fromFrac, toFrac, maxW = 2000) {
+  const [W, H] = dims(src);
+  const sy = Math.round(H * fromFrac), sh = Math.round(H * (toFrac - fromFrac)), k = Math.min(2.5, maxW / W);
   const c = document.createElement('canvas');
-  c.width = Math.round(W * k); c.height = Math.round(sh * k);
+  c.width = Math.round(W * k); c.height = Math.max(1, Math.round(sh * k));
   const ctx = c.getContext('2d');
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(src, 0, sy, W, sh, 0, 0, c.width, c.height);
   return boostContrast(c);
 }
 
-// Collector number like "4/102" or "025/165": the last one, nearest the bottom.
 function findNumber(text) {
   const nums = [...String(text).replace(/[oO](?=\d)/g, '0').matchAll(/(\d{1,3})\s*[\/⁄]\s*(\d{2,3})/g)];
   if (!nums.length) return { number: null, total: null };
   const m = nums[nums.length - 1];
   let number = parseInt(m[1], 10);
   const total = parseInt(m[2], 10);
-  // Secret cards can go a bit past the set size, but "525/165" is really a misread "025/165".
-  if (number > total * 1.7) number %= 100;
+  if (number > total * 1.7) number %= 100;   // "525/165" is really "025/165"
   if (number > total * 1.7) number %= 10;
   return { number, total };
 }
-// Japanese set code printed at the bottom, like "SV2a" or "S12a".
 function findSetCode(text) {
   const m = String(text).replace(/\s+/g, ' ').match(/\b(SV|SM|XY|BW|S)\s?(\d{1,2})\s?([a-zA-Z]?)(?![a-zA-Z0-9])/);
   return m ? m[1].toUpperCase() + m[2] + (m[3] || '').toLowerCase() : null;
@@ -450,15 +577,14 @@ const STOP = new Set(['BASIC', 'STAGE', 'HP', 'EVOLVES', 'FROM', 'POKEMON', 'POK
   'FIRE', 'WATER', 'GRASS', 'LIGHTNING', 'PSYCHIC', 'FIGHTING', 'DARKNESS', 'METAL', 'FAIRY', 'DRAGON', 'COLORLESS']);
 const STOP_JA = ['ポケモン', 'エネルギー', 'トレーナーズ', 'グッズ', 'サポート', 'スタジアム', 'ダメージ', 'ベンチ',
   'トラッシュ', 'コイン', 'オモテ', 'ウラ', 'タイプ', 'ワザ', 'ルール', 'カード', 'バトル', 'ターン', 'ポケモンズ'];
-
-// Collapse the spaces Tesseract puts between Japanese characters.
 const joinJa = s => String(s).replace(/([぀-ヿ一-鿿])\s+(?=[぀-ヿ一-鿿])/g, '$1');
 
-// Name guesses from one reading, each with a score (bigger text near the top scores higher).
 function nameCandidates(data, height, lang) {
   const out = new Map();
   const text = data.text || '';
+  // Skip the Pokémon it evolves from: "Evolves from X" in English, "Xから進化" in Japanese.
   const notThis = new Set([...text.matchAll(/from\s+([A-Za-zÀ-ÿ'.\-]+)/gi)].map(m => m[1]));
+  for (const m of toKatakana(joinJa(text)).replace(/\s+/g, '').matchAll(/([ァ-ヺー]{2,})から/g)) notThis.add(m[1]);
   for (const line of data.lines || []) {
     const h = line.bbox.y1 - line.bbox.y0;
     const top = 1 - line.bbox.y0 / height;
@@ -466,7 +592,7 @@ function nameCandidates(data, height, lang) {
     let words;
     if (lang === 'ja') {
       words = (toKatakana(joinJa(line.text)).replace(/\s+/g, '').match(/[ァ-ヺー]{2,}/g) || [])
-        .filter(w => !STOP_JA.includes(w));
+        .filter(w => !STOP_JA.includes(w) && !notThis.has(w));
     } else {
       words = line.text.split(/\s+/).map(w => w.replace(/[^A-Za-zÀ-ÿ'’.\-]/g, '').replace(/['’]s$/i, '').replace(/^[.'’\-]+|[.'’\-]+$/g, ''))
         .filter(t => t.length >= 3 && /^[A-ZÀ-Þ]/.test(t) && !STOP.has(t.toUpperCase()) && !notThis.has(t));
@@ -492,11 +618,31 @@ function nameScoreJa(name, ocrJa) {
   return (hit / n.length) * 0.8;
 }
 
-/* Find matching cards from what was read.
-   Returns { list, strong } where strong means the number matched a real set. */
+// Clues add up over several looks at the card.
+function newEvidence() { return { nums: new Map(), sets: new Map(), names: new Map(), texts: [] }; }
+function absorb(ev, data, height, lang, withNames) {
+  const text = data.text || '';
+  const n = findNumber(text);
+  if (n.number != null) { const k = n.number + '/' + n.total; ev.nums.set(k, (ev.nums.get(k) || 0) + 1); }
+  if (lang === 'ja') { const sc = findSetCode(text); if (sc) ev.sets.set(sc, (ev.sets.get(sc) || 0) + 1); }
+  if (withNames) {
+    for (const [w, s] of nameCandidates(data, height, lang)) ev.names.set(w, (ev.names.get(w) || 0) + s);
+    ev.texts.push(text); if (ev.texts.length > 6) ev.texts.shift();
+  }
+}
+function bestGuess(ev) {
+  const top = m => [...m].sort((a, b) => b[1] - a[1])[0];
+  const nk = top(ev.nums), sk = top(ev.sets);
+  const [number, total] = nk ? nk[0].split('/').map(x => parseInt(x, 10)) : [null, null];
+  return { number, total, setCode: sk ? sk[0] : null,
+    names: [...ev.names].sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]),
+    text: ev.texts.join('\n') };
+}
+
+/* Find matching cards from the clues. strong = the number matched a real set. */
 async function findCards(parsed, lang) {
   const found = [], seen = new Set();
-  let strong = false;
+  let strong = false, exact = false;
   const add = list => { for (const c of list) if (c && !seen.has(c.id)) { seen.add(c.id); found.push(c); } };
   const sameNumber = c => parseInt(c.localId, 10) === parsed.number;
   const ocrPlain = plain(parsed.text).replace(/[^a-z]/g, '');
@@ -504,13 +650,11 @@ async function findCards(parsed, lang) {
   const score = n => (lang === 'ja' ? nameScoreJa(n, ocrJa) : nameScore(n, ocrPlain));
   const hasNames = parsed.names.length > 0;
 
-  // A) Japanese set code + number, like SV2a + 25: that's the exact card
   if (lang === 'ja' && parsed.setCode && parsed.number != null) {
     for (const id of [`${parsed.setCode}-${String(parsed.number).padStart(3, '0')}`, `${parsed.setCode}-${parsed.number}`]) {
       try { add([await fetchCard(id, 'ja')]); strong = true; break; } catch (e) {}
     }
   }
-  // B) number + set size
   if (!found.length && parsed.number != null && parsed.total) {
     try {
       const sets = await setsWithTotal(parsed.total, lang);
@@ -522,7 +666,6 @@ async function findCards(parsed, lang) {
       }
     } catch (e) {}
   }
-  // C) name + number
   if (!found.length && parsed.number != null) {
     for (const n of parsed.names.slice(0, 3)) {
       try {
@@ -531,22 +674,19 @@ async function findCards(parsed, lang) {
       } catch (e) {}
     }
   }
-  // D) name only: keep the cards whose whole name shows up in what was read
-  let exact = false;
-  if (!found.length) {
+  if (!found.length && hasNames) {
     const pool = [];
     for (const n of parsed.names.slice(0, 3)) {
       try { pool.push(...await searchList(`name=${enc(n)}`, lang)); } catch (e) {}
     }
-    // Cards from a set of the right size (and with the right number) go first.
     const sets = parsed.total ? await setsWithTotal(parsed.total, lang).catch(() => new Set()) : new Set();
     const bonus = c => (sets.has(setIdOf(c)) ? 2 : 0) + (sameNumber(c) ? 1 : 0);
     const scored = pool.map(c => ({ c, s: score(c.name), b: bonus(c) }));
     const good = scored.filter(x => x.s >= 0.99);
     exact = good.length > 0;
-    add((good.length ? good : scored).sort((a, b) => b.s - a.s || b.b - a.b).map(x => x.c).slice(0, 36));
+    // Best match first; when two names both match ("Lugia" and "Lugia VSTAR"), the fuller one wins.
+    add((good.length ? good : scored).sort((a, b) => b.s - a.s || b.b - a.b || b.c.name.length - a.c.name.length).map(x => x.c).slice(0, 36));
   }
-  // Small list: get set names and put the right-sized set first.
   let list = found.map(c => ({ id: c.id, name: c.name, image: c.image, lang }));
   if (found.length && found.length <= 12) {
     const full = await Promise.all(found.map(c => (c.set ? c : fetchCard(c.id, lang).catch(() => null))));
@@ -557,23 +697,123 @@ async function findCards(parsed, lang) {
   return { list, strong, exact };
 }
 
+/* ---------------- Claude reader (optional) ---------------- */
+const aiKey = () => store.get('ck-claude-key');
+const aiModel = () => store.get('ck-claude-model', 'claude-opus-5-5');
+let sdkP = null;
+function loadAnthropic() {
+  if (!sdkP) { sdkP = import(ANTHROPIC_SDK_URL).then(m => m.default || m.Anthropic); sdkP.catch(() => { sdkP = null; }); }
+  return sdkP;
+}
+const CARD_SCHEMA = {
+  type: 'object', additionalProperties: false,
+  required: ['is_pokemon_card', 'language', 'name_printed', 'name_english', 'collector_number', 'set_code', 'foil', 'first_edition', 'tip'],
+  properties: {
+    is_pokemon_card: { type: 'boolean' },
+    language: { type: 'string', enum: ['en', 'ja', 'other'] },
+    name_printed: { type: 'string' },
+    name_english: { type: 'string' },
+    collector_number: { type: 'string' },
+    set_code: { type: 'string' },
+    foil: { type: 'string', enum: ['holo', 'reverse', 'normal', 'unsure'] },
+    first_edition: { type: 'boolean' },
+    tip: { type: 'string' },
+  },
+};
+const CARD_PROMPT = `This photo shows a Pokémon trading card that a child is holding up to a phone camera. Read the card and fill in the fields.
+
+- is_pokemon_card: false if there is no Pokémon card in the photo or it is far too blurry to read anything.
+- language: "en" for English cards, "ja" for Japanese cards, "other" for any other language.
+- name_printed: the card's name exactly as printed at the top, in its own language (for example "Pikachu" or "リザードンex").
+- name_english: the English name of the card (for a Japanese card, translate the Pokémon's name; keep endings like "ex", "V", "VMAX").
+- collector_number: the small number near the bottom, like "025/165" or "4/102". Use "" if you can't read it.
+- set_code: the small set code printed near the bottom, like "SV2a" or "MEW". Use "" if there is none or you can't read it.
+- foil: "holo" if the Pokémon's picture has a shiny foil finish, "reverse" if the card is shiny everywhere except the picture, "normal" if it is not shiny, "unsure" if you can't tell from the photo.
+- first_edition: true only if you can see a "1st Edition" stamp (a small black circle with "1" and "EDITION") on the card.
+- tip: if you couldn't read the name or number, one short friendly tip for a 6-year-old, like "Hold it a little closer" or "Tilt it so the shine goes away". Otherwise "".
+
+Only report what you can actually see. Don't guess a number you can't read.`;
+
+const blobToBase64 = b => new Promise(res => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.readAsDataURL(b); });
+
+async function askClaude(jpeg) {
+  const Anthropic = await loadAnthropic();
+  const client = new Anthropic({ apiKey: aiKey(), dangerouslyAllowBrowser: true, maxRetries: 1 });
+  const model = aiModel();
+  const params = {
+    model, max_tokens: 4000,
+    output_config: { effort: 'low', format: { type: 'json_schema', schema: CARD_SCHEMA } },
+    messages: [{ role: 'user', content: [
+      { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: await blobToBase64(jpeg) } },
+      { type: 'text', text: CARD_PROMPT },
+    ] }],
+  };
+  try {
+    // Opus can hand a declined request to a fallback model; Haiku has no server-side fallback.
+    const resp = model === 'claude-opus-5-5'
+      ? await client.beta.messages.create({ ...params, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' })
+      : await client.messages.create(params);
+    if (resp.stop_reason === 'refusal') return { ok: false, why: "The card reader couldn't read that one." };
+    const text = resp.content.filter(b => b.type === 'text').map(b => b.text).join('');
+    return { ok: true, card: JSON.parse(text) };
+  } catch (err) {
+    if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError)
+      return { ok: false, fatal: true, why: "The Claude key didn't work. A grown-up can check it in ⚙️." };
+    if (err instanceof Anthropic.RateLimitError) return { ok: false, why: 'Too many scans at once. Wait a moment… ⏳' };
+    if (err instanceof Anthropic.BadRequestError) return { ok: false, fatal: true, why: "Claude couldn't take that request. A grown-up can check the account in ⚙️ (it may need credits)." };
+    if (err instanceof Anthropic.APIConnectionError) return { ok: false, why: "I can't reach Claude. Are we on Wi-Fi? 📡" };
+    if (err instanceof Anthropic.APIError) return { ok: false, why: 'Claude had a hiccup. Trying again…' };
+    return { ok: false, why: "That didn't work. Let's try again." };
+  }
+}
+
+// Turn what Claude read into a card list from the database.
+async function cardsFromClaude(card) {
+  const lang = card.language === 'ja' ? 'ja' : 'en';
+  const n = findNumber(card.collector_number || '');
+  const name = lang === 'ja' ? card.name_printed : (card.name_english || card.name_printed);
+  const names = [name, ...String(name).split(/\s+/)].filter(w => w && w.length >= 2);
+  const guess = { number: n.number, total: n.total, setCode: lang === 'ja' ? (card.set_code || null) : null,
+    names: [...new Set(names)].slice(0, 3), text: [card.name_printed, card.name_english].join('\n') };
+  let res = await findCards(guess, lang);
+  if (!res.list.length && lang === 'ja' && card.name_english) {
+    res = { list: (await japaneseByEnglishName(card.name_english)).slice(0, 36).map(c => ({ ...c, lang: 'ja' })) };
+  }
+  return { list: res.list, lang };
+}
+
 /* ---------------- Kid-friendly facts ---------------- */
 const TYPE_EMOJI = { Fire: '🔥', Water: '💧', Grass: '🌿', Lightning: '⚡', Psychic: '🔮', Fighting: '👊',
   Darkness: '🌙', Metal: '⚙️', Fairy: '🧚', Dragon: '🐉', Colorless: '⭐' };
 const TYPE_COLOR = { Fire: '#ff7a3d', Water: '#3da5ff', Grass: '#44c75f', Lightning: '#ffc928', Psychic: '#b45cff',
   Fighting: '#d9773a', Darkness: '#5b4d86', Metal: '#9aa7b8', Fairy: '#ff8ad8', Dragon: '#6c63ff', Colorless: '#d8cfbf' };
 const typeColor = card => (card && card.types && TYPE_COLOR[card.types[0]]) || '#ffffff';
+const maxDamage = card => Math.max(0, ...(card.attacks || []).map(a => parseInt(String(a.damage || '').replace(/\D/g, ''), 10) || 0));
 
-function rarityFact(r) {
-  if (!r || r === 'None') return null;
+function rarityLevel(r) {
+  if (!r || r === 'None') return 'unknown';
   const s = r.toLowerCase();
-  if (s === 'common') return { ic: '⚫', say: "It's a Common card. Lots of kids have this one." };
-  if (s === 'uncommon') return { ic: '🔷', say: "It's Uncommon, so it's a little harder to find." };
-  if (s === 'rare') return { ic: '⭐', say: "It's a Rare card. There aren't many in each pack!" };
-  if (/secret|hyper|illustration|ultra|double|ace|shiny|amazing|radiant|crown|legend|prime|vmax|vstar|\bv\b|\bex\b|\bgx\b|star|super|art rare|\bsr\b|\bur\b|\bsar\b|\bar\b|\brrr?\b/.test(s))
-    return { ic: '🌟', say: `It's ${r}. That's super rare. A special card!` };
-  if (s.includes('holo')) return { ic: '✨', say: `It's ${r}. That means it's rare and shiny!` };
-  return { ic: '⭐', say: `Its rarity is ${r}.` };
+  if (s === 'common') return 'common';
+  if (s === 'uncommon') return 'uncommon';
+  if (s === 'rare') return 'rare';
+  if (/secret|hyper|illustration|ultra|double|ace|shiny|amazing|radiant|crown|legend|prime|vmax|vstar|\bv\b|\bex\b|\bgx\b|star|super|art rare|\bsr\b|\bur\b|\bsar\b|\bar\b|\brrr?\b/.test(s)) return 'super';
+  if (s.includes('holo')) return 'rare';
+  return 'rare';
+}
+function rarityFact(r) {
+  const lvl = rarityLevel(r);
+  if (lvl === 'unknown') return null;
+  if (lvl === 'common') return { ic: '⚫', say: "It's a Common card. Lots of kids have this one." };
+  if (lvl === 'uncommon') return { ic: '🔷', say: "It's Uncommon, so it's a little harder to find." };
+  if (lvl === 'super') return { ic: '🌟', say: `It's ${r}. That's super rare. A special card!` };
+  return { ic: '⭐', say: r.toLowerCase() === 'rare' ? "It's a Rare card. There aren't many in each pack!" : `It's ${r}. That's a rare one!` };
+}
+function shinyFact(v) {
+  if (!v) return null;
+  const first = v.first ? ' It has the 1st Edition stamp too. That makes it extra special!' : '';
+  if (v.foil === 'holo') return { ic: '✨', say: `Your card is a Holo. The picture is shiny! Shiny cards are worth more.${first}` };
+  if (v.foil === 'reverse') return { ic: '🌈', say: `Your card is a Reverse Holo. It sparkles everywhere except the picture!${first}` };
+  return v.first ? { ic: '🥇', say: 'Your card has the 1st Edition stamp. That makes it extra special!' } : null;
 }
 function valueFact(p) {
   if (!p) return { ic: '💰', say: "I couldn't find a price for this card." };
@@ -596,10 +836,10 @@ function dateFact(iso) {
 }
 const firstSentence = t => { const m = String(t || '').match(/^.*?[.!?](\s|$)/); return (m ? m[0] : String(t || '')).trim(); };
 
-// Each fact has "say" (read out loud) and sometimes "show" (what's on screen, may include Japanese).
-function kidFacts(card, price) {
+function kidFacts(card, price, variant) {
   const f = [], name = card.name, ja = card.lang === 'ja';
   if (ja) f.push({ ic: '🇯🇵', say: 'This card is from Japan!', show: `This card is from Japan! Its Japanese name is ${card.nameJa}.` });
+  const sh = shinyFact(variant); if (sh) f.push(sh);
   if (card.category === 'Pokemon') {
     if (card.types.length) f.push({ ic: TYPE_EMOJI[card.types[0]] || '⭐', say: `${name} is a ${card.types.join(' and ')} type Pokémon.` });
     if (card.hp) f.push({ ic: '❤️', say: `It has ${card.hp} HP. That's how much damage it can take before it gets knocked out.` });
@@ -630,17 +870,31 @@ function kidFacts(card, price) {
   return f;
 }
 
-/* ---------------- Reading out loud ---------------- */
-// iPhone notes: speech must start straight from a tap, short pieces are more reliable,
-// and cancel() right before speak() can make Safari drop the speech, so we don't do that.
-let voice = null, speakingNow = false, utterances = [];
-function pickVoice() {
-  if (!('speechSynthesis' in window)) return;
-  const vs = speechSynthesis.getVoices();
-  voice = vs.find(v => /^en[-_]US/i.test(v.lang) && /Samantha|Ava|Allison|Susan|Karen|Google US/i.test(v.name))
-       || vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+/* ---------------- Reading out loud (kid voice) ---------------- */
+// iPhones have no real child voice, so we raise the pitch of a built-in voice.
+// Speech must start straight from a tap, short pieces are more reliable, and
+// cancel() right before speak() can make Safari drop the speech.
+const KID_PITCH = 1.7, KID_RATE = 1.05;
+const BOYISH = /Aaron|Reed|Rocko|Eddy|Junior|Fred|Nathan|Evan|Alex|Tom|Daniel|Arthur|Oliver|Rishi|Gordon|Lee|Aidan/i;
+let voices = [], speakingNow = false, utterances = [];
+const englishVoices = () => voices.filter(v => /^en/i.test(v.lang));
+function defaultVoice() {
+  const en = englishVoices();
+  return en.find(v => /^en[-_]US/i.test(v.lang) && BOYISH.test(v.name) && !/Junior/i.test(v.name))
+      || en.find(v => BOYISH.test(v.name) && !/Junior/i.test(v.name))
+      || en.find(v => /^en[-_]US/i.test(v.lang)) || en[0] || null;
 }
-if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.addEventListener('voiceschanged', pickVoice); }
+function chosenVoice() {
+  const name = store.get('ck-voice');
+  return (name && voices.find(v => v.name === name)) || defaultVoice();
+}
+const chosenPitch = () => parseFloat(store.get('ck-pitch', String(KID_PITCH))) || KID_PITCH;
+function loadVoices() {
+  if (!('speechSynthesis' in window)) return;
+  voices = speechSynthesis.getVoices();
+  fillVoicePicker();
+}
+if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.addEventListener('voiceschanged', loadVoices); }
 
 function stopSpeaking() {
   if ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
@@ -650,7 +904,8 @@ function stopSpeaking() {
 function speak(text) {
   if (!('speechSynthesis' in window)) return toast("Reading out loud isn't available here 😢");
   if (speakingNow) return stopSpeaking();
-  const synth = speechSynthesis;
+  if (!voices.length) loadVoices();
+  const synth = speechSynthesis, voice = chosenVoice(), pitch = chosenPitch();
   const parts = String(text).match(/[^.!?]+[.!?]*/g) || [text];
   let started = false;
   speakingNow = true;
@@ -658,7 +913,7 @@ function speak(text) {
     const u = new SpeechSynthesisUtterance(p.trim());
     if (voice) u.voice = voice;
     u.lang = voice ? voice.lang : 'en-US';
-    u.rate = 0.95; u.pitch = 1.1; u.volume = 1;
+    u.rate = KID_RATE; u.pitch = pitch; u.volume = 1;
     u.onstart = () => { started = true; };
     if (i === parts.length - 1) u.onend = () => stopSpeaking();
     u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') stopSpeaking(); };
@@ -675,6 +930,20 @@ function speak(text) {
   }, 2500);
 }
 
+function fillVoicePicker() {
+  const sel = $('#voiceSel'); if (!sel) return;
+  const current = chosenVoice();
+  const en = englishVoices().slice().sort((a, b) => (BOYISH.test(b.name) - BOYISH.test(a.name)) || a.name.localeCompare(b.name));
+  sel.innerHTML = en.length ? en.map(v => `<option value="${esc(v.name)}"${current && v.name === current.name ? ' selected' : ''}>${esc(v.name)} (${esc(v.lang)})${BOYISH.test(v.name) ? ' 👦' : ''}</option>`).join('')
+    : '<option>Default voice</option>';
+  $('#pitchIn').value = chosenPitch();
+  $('#pitchVal').textContent = chosenPitch().toFixed(2);
+}
+$('#voiceSel').addEventListener('change', e => store.set('ck-voice', e.target.value));
+$('#pitchIn').addEventListener('input', e => { store.set('ck-pitch', e.target.value); $('#pitchVal').textContent = parseFloat(e.target.value).toFixed(2); });
+$('#voiceTry').addEventListener('click', () => { stopSpeaking(); speak("Hi! I'm your card buddy! Let's look at some awesome Pokémon cards!"); });
+$('#voiceReset').addEventListener('click', () => { store.set('ck-voice', null); store.set('ck-pitch', null); fillVoicePicker(); toast('Kid voice is back! 👦'); });
+
 /* ---------------- Little helpers ---------------- */
 function show(id) {
   stopSpeaking();
@@ -682,6 +951,7 @@ function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
   window.scrollTo(0, 0);
   if (id === 'home') renderHome();
+  if (id === 'grown') { fillVoicePicker(); fillAiSettings(); }
 }
 let toastT;
 function toast(msg) {
@@ -705,8 +975,74 @@ const photoURL = blob => { const u = URL.createObjectURL(blob); objectURLs.push(
 const dateStr = t => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 const placeholder = (name, cls = 'ph') => `<div class="${cls}"><b>🃏</b>${esc(name)}</div>`;
 
-/* ---------------- HOME ---------------- */
-let sortMode = 'new';
+/* ---------------- HOME: groups and order ---------------- */
+let sortMode = store.get('ck-sort', 'new'), groupMode = store.get('ck-group', 'none');
+
+const GROUPS = {
+  type: r => {
+    const c = r.card;
+    if (c.category === 'Trainer') return ['zz-trainer', '🧢 Trainer cards'];
+    if (c.category === 'Energy') return ['zz-energy', '🔋 Energy cards'];
+    const t = c.types[0];
+    return t ? [t, `${TYPE_EMOJI[t] || '⭐'} ${t}`] : ['zz', '❓ Other'];
+  },
+  shiny: r => {
+    const v = r.variant;
+    if (!v) return ['4', '❓ Not sure yet'];
+    const first = v.first ? ' 1st Edition' : '';
+    if (v.foil === 'holo') return ['1' + first, `✨ Holo${first}`];
+    if (v.foil === 'reverse') return ['2' + first, `🌈 Reverse Holo${first}`];
+    return ['3' + first, `⚪ Not shiny${first}`];
+  },
+  rarity: r => ({ super: ['1', '🌟 Super rare'], rare: ['2', '⭐ Rare'], uncommon: ['3', '🔷 Uncommon'], common: ['4', '⚫ Common'], unknown: ['5', '❓ Other'] })[rarityLevel(r.card.rarity)],
+  hp: r => {
+    const hp = r.card.hp;
+    if (!hp) return ['5', '🧢 No HP (Trainers & Energy)'];
+    if (hp >= 200) return ['1', '💪 Huge HP (200 and up)'];
+    if (hp >= 130) return ['2', '❤️ Big HP (130 to 190)'];
+    if (hp >= 80) return ['3', '💗 Medium HP (80 to 120)'];
+    return ['4', '🩷 Little HP (up to 70)'];
+  },
+  stage: r => {
+    const c = r.card, s = String(c.stage || '').toLowerCase();
+    if (c.category !== 'Pokemon') return ['5', '🧢 Trainers & Energy'];
+    if (s === 'basic') return ['1', '🐣 Basic'];
+    if (s === 'stage1') return ['2', '🐥 Stage 1 (evolved once)'];
+    if (s === 'stage2') return ['3', '🦅 Stage 2 (evolved twice)'];
+    return ['4', '💫 Special (VMAX, VSTAR, and more)'];
+  },
+  age: r => {
+    const y = parseInt(String(r.card.releaseDate || '').slice(0, 4), 10);
+    if (!y) return ['9999', '❓ Not sure'];
+    const dec = Math.floor(y / 10) * 10;
+    return [String(dec), `📅 ${dec}s`];
+  },
+  lang: r => (r.lang === 'ja' ? ['2', '🇯🇵 Japanese cards'] : ['1', '🇺🇸 English cards']),
+  extras: r => (r.count > 1 ? ['1', '🔁 Extras to trade (I have 2 or more)'] : ['2', '🃏 One of each']),
+};
+const SORTS = {
+  new: (a, b) => b.addedAt - a.addedAt,
+  value: (a, b) => usd(b.price) - usd(a.price),
+  hp: (a, b) => (b.card.hp || 0) - (a.card.hp || 0),
+  attack: (a, b) => maxDamage(b.card) - maxDamage(a.card),
+  old: (a, b) => String(a.card.releaseDate || '9999').localeCompare(String(b.card.releaseDate || '9999')),
+  name: (a, b) => a.card.name.localeCompare(b.card.name),
+};
+
+function tileHTML(r) {
+  const src = r.card.thumb || (r.photo ? photoURL(r.photo) : '');
+  const tag = r.variant && FOIL[r.variant.foil] && FOIL[r.variant.foil].tag;
+  const sub = r.price ? money(usd(r.price)) : '';
+  return `<button class="tile" data-id="${esc(r.id)}" style="--tc:${typeColor(r.card)}">
+    ${r.count > 1 ? `<span class="badge">×${r.count}</span>` : ''}
+    ${r.lang === 'ja' ? '<span class="flag">🇯🇵</span>' : ''}
+    ${tag || (r.variant && r.variant.first) ? `<span class="shine">${esc(tag || '')}${r.variant.first ? ' 1st' : ''}</span>` : ''}
+    ${src ? `<img loading="lazy" src="${esc(src)}" alt="${esc(r.card.name)}">` : placeholder(r.card.nameJa || r.card.name)}
+    <div class="nm">${esc(r.card.name)}</div>
+    <div class="sub">${sub ? esc(sub) : '&nbsp;'}</div>
+  </button>`;
+}
+
 async function renderHome() {
   objectURLs.forEach(URL.revokeObjectURL); objectURLs = [];
   const all = await DB.all();
@@ -714,40 +1050,57 @@ async function renderHome() {
   const total = all.reduce((n, r) => n + usd(r.price) * r.count, 0);
   $('#statCount').textContent = `🃏 ${count} card${count === 1 ? '' : 's'}`;
   $('#statValue').textContent = `💰 about ${money(total)}`;
-  const date = r => r.card.releaseDate || '9999';
-  all.sort(sortMode === 'value' ? (a, b) => usd(b.price) - usd(a.price)
-    : sortMode === 'name' ? (a, b) => a.card.name.localeCompare(b.card.name)
-    : sortMode === 'old' ? (a, b) => date(a).localeCompare(date(b))
-    : (a, b) => b.addedAt - a.addedAt);
+  document.querySelectorAll('#sorts .chip').forEach(c => c.classList.toggle('on', c.dataset.sort === sortMode));
+  document.querySelectorAll('#groups .chip').forEach(c => c.classList.toggle('on', c.dataset.group === groupMode));
+  all.sort(SORTS[sortMode] || SORTS.new);
   $('#empty').hidden = all.length > 0;
-  $('#sorts').hidden = all.length < 2;
-  $('#grid').innerHTML = all.map(r => {
-    const src = r.card.thumb || (r.photo ? photoURL(r.photo) : '');
-    return `<button class="tile" data-id="${esc(r.id)}" style="--tc:${typeColor(r.card)}">
-      ${r.count > 1 ? `<span class="badge">×${r.count}</span>` : ''}
-      ${r.lang === 'ja' ? '<span class="flag">🇯🇵</span>' : ''}
-      ${src ? `<img loading="lazy" src="${esc(src)}" alt="${esc(r.card.name)}">` : placeholder(r.card.nameJa || r.card.name)}
-      <div class="nm">${esc(r.card.name)}</div>
-      <div class="sub">${r.price ? esc(money(usd(r.price))) : '&nbsp;'}</div>
-    </button>`;
-  }).join('');
+  $('#controls').hidden = all.length < 2;
+  backfillDates(all);
+  const grouper = GROUPS[groupMode];
+  if (!grouper) { $('#collection').innerHTML = `<div class="grid">${all.map(tileHTML).join('')}</div>`; return; }
+  const groups = new Map();
+  for (const r of all) {
+    const [key, label] = grouper(r);
+    if (!groups.has(key)) groups.set(key, { label, items: [] });
+    groups.get(key).items.push(r);
+  }
+  $('#collection').innerHTML = [...groups].sort((a, b) => a[0].localeCompare(b[0])).map(([, g]) => `
+    <div class="group-h">${esc(g.label)} <span class="n">${g.items.reduce((n, r) => n + r.count, 0)}</span></div>
+    <div class="grid">${g.items.map(tileHTML).join('')}</div>`).join('');
 }
-$('#grid').addEventListener('click', e => { const t = e.target.closest('.tile'); if (t) showDetail(t.dataset.id); });
+// Cards saved before dates were added: look their dates up quietly, then redraw once.
+let backfilling = false;
+async function backfillDates(all) {
+  const missing = all.filter(r => r.card.releaseDate === undefined);
+  if (!missing.length || backfilling) return;
+  backfilling = true;
+  let changed = 0;
+  try {
+    for (const r of missing) {
+      try { r.card.releaseDate = await releaseDateOf(await fetchCard(r.cardId || r.card.id, r.lang || 'en'), r.lang || 'en'); await DB.put(r); changed++; }
+      catch (e) { /* offline: try again next time the chest opens */ }
+    }
+  } finally { backfilling = false; }
+  if (changed && $('#home').classList.contains('on')) renderHome();
+}
+$('#collection').addEventListener('click', e => { const t = e.target.closest('.tile'); if (t) showDetail(t.dataset.id); });
 $('#sorts').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
-  sortMode = b.dataset.sort;
-  document.querySelectorAll('#sorts .chip').forEach(c => c.classList.toggle('on', c === b));
-  renderHome();
+  sortMode = b.dataset.sort; store.set('ck-sort', sortMode); renderHome();
+});
+$('#groups').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  groupMode = b.dataset.group; store.set('ck-group', groupMode); renderHome();
 });
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { pendingPhoto = null; show(b.dataset.go); }));
-$('#addBtn').addEventListener('click', () => { pendingPhoto = null; show('scan'); renderLive(); });
+$('#addBtn').addEventListener('click', () => { pendingPhoto = null; pendingPrefill = null; show('scan'); renderLive(); });
 $('#grownBtn').addEventListener('click', () => show('grown'));
 
 /* ---------------- SCAN: live camera ---------------- */
-let pendingPhoto = null, live = null;
+let pendingPhoto = null, pendingPrefill = null, live = null;
 const scanBody = () => $('#scanBody');
-const TIPS = ['Hold your card inside the box 📦', 'Hold still… 🐢', 'Move a little closer 🔍',
-  "Tilt it so there's no shiny glare ✨", 'More light helps! 💡', 'Keep the name and number in the box 👀'];
+const TIPS = ['Hold your card inside the box 📦', 'Hold the phone about a hand-length away ✋', 'Hold still… 🐢',
+  "Tilt it so there's no shiny glare ✨", 'More light helps! 💡', 'Tap 📸 Snap! to look really hard 🔍'];
 
 function langToggleHTML() {
   return `<div class="lang" id="langPick">
@@ -756,7 +1109,8 @@ function langToggleHTML() {
   </div>`;
 }
 function wireLangToggle(after) {
-  $('#langPick').addEventListener('click', e => {
+  const el = $('#langPick'); if (!el) return;
+  el.addEventListener('click', e => {
     const b = e.target.closest('.langbtn'); if (!b || b.dataset.lang === cardLang) return;
     setLang(b.dataset.lang); after();
   });
@@ -764,21 +1118,24 @@ function wireLangToggle(after) {
 
 function renderLive() {
   stopLive();
+  const ai = !!aiKey();
   scanBody().innerHTML = `
     <h2 class="title-white fun-title">📸 Show me your card!</h2>
-    ${langToggleHTML()}
+    ${ai ? '<div class="ai-pill">✨ Super reader is on: English or Japanese</div>' : langToggleHTML()}
     <div class="viewfinder" id="vf">
       <video id="vid" playsinline muted autoplay></video>
       <div class="guide" id="guide"><i></i><i></i><i></i><i></i></div>
       <div class="scanline"></div>
+      <button class="snap" id="snapBtn">📸 Snap!</button>
     </div>
     <div class="status" id="liveMsg">Starting the camera… 🎥</div>
+    <button class="big yellow small" id="guessBtn" hidden>👀 Show Me Your Guesses</button>
     <div class="row2">
-      <button class="big white small" id="snapBtn">📷 Take a Picture</button>
+      <button class="big white small" id="photoBtn">🖼️ Use a Photo</button>
       <button class="big white small" id="typeBtn">⌨️ Type the Name</button>
     </div>`;
   wireLangToggle(renderLive);
-  $('#snapBtn').onclick = () => { stopLive(); $('#camIn').click(); };
+  $('#photoBtn').onclick = () => { stopLive(); renderPhotoStart(); };
   $('#typeBtn').onclick = () => { stopLive(); renderTypeName(); };
   startLive();
 }
@@ -790,116 +1147,189 @@ function stopLive() {
   live = null;
 }
 
-// The part of the camera picture inside the card-shaped box (plus a little extra).
 function guideCrop(video, box, guide) {
-  const vw = video.videoWidth, vh = video.videoHeight;
+  const [vw, vh] = dims(video);
   const br = box.getBoundingClientRect(), gr = guide.getBoundingClientRect();
   const sc = Math.max(br.width / vw, br.height / vh);
   const ox = (br.width - vw * sc) / 2, oy = (br.height - vh * sc) / 2;
-  const pad = 0.06;
-  let gx = gr.left - br.left - gr.width * pad, gy = gr.top - br.top - gr.height * pad;
-  let gw = gr.width * (1 + 2 * pad), gh = gr.height * (1 + 2 * pad);
-  let sx = Math.max(0, (gx - ox) / sc), sy = Math.max(0, (gy - oy) / sc);
-  let sw = Math.min(vw - sx, gw / sc), sh = Math.min(vh - sy, gh / sc);
+  const pad = 0.08;
+  const gx = gr.left - br.left - gr.width * pad, gy = gr.top - br.top - gr.height * pad;
+  const gw = gr.width * (1 + 2 * pad), gh = gr.height * (1 + 2 * pad);
+  const sx = Math.max(0, (gx - ox) / sc), sy = Math.max(0, (gy - oy) / sc);
+  const sw = Math.min(vw - sx, gw / sc), sh = Math.min(vh - sy, gh / sc);
   const c = document.createElement('canvas');
   c.width = Math.round(sw); c.height = Math.round(sh);
   c.getContext('2d').drawImage(video, sx, sy, sw, sh, 0, 0, c.width, c.height);
   return c;
 }
 
-// Keep what each look at the card found, so clues add up over several tries.
-function newEvidence() { return { nums: new Map(), sets: new Map(), names: new Map(), texts: [] }; }
-function absorb(ev, data, height, lang, fullCard) {
-  const text = data.text || '';
-  const n = findNumber(text);
-  if (n.number != null) { const k = n.number + '/' + n.total; ev.nums.set(k, (ev.nums.get(k) || 0) + 1); }
-  if (lang === 'ja') { const sc = findSetCode(text); if (sc) ev.sets.set(sc, (ev.sets.get(sc) || 0) + 1); }
-  if (fullCard) {
-    for (const [w, s] of nameCandidates(data, height, lang)) ev.names.set(w, (ev.names.get(w) || 0) + s);
-    ev.texts.push(text); if (ev.texts.length > 4) ev.texts.shift();
-  }
+// Sharper camera: ask for a big picture, then zoom in a little so the phone can stay
+// far enough away to focus (newer iPhones can't focus closer than about 20 cm).
+async function openCamera() {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: false,
+    video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } } });
+  const track = stream.getVideoTracks()[0];
+  try {
+    const caps = track.getCapabilities ? track.getCapabilities() : {};
+    const adv = [];
+    if (caps.focusMode && caps.focusMode.includes('continuous')) adv.push({ focusMode: 'continuous' });
+    if (caps.zoom && caps.zoom.max >= 1.5) adv.push({ zoom: Math.min(2, caps.zoom.max) });
+    if (adv.length) await track.applyConstraints({ advanced: adv });
+  } catch (e) {}
+  return stream;
 }
-function bestGuess(ev) {
-  const top = m => [...m].sort((a, b) => b[1] - a[1])[0];
-  const nk = top(ev.nums), sk = top(ev.sets);
-  const [number, total] = nk ? nk[0].split('/').map(x => parseInt(x, 10)) : [null, null];
-  return { number, total, setCode: sk ? sk[0] : null,
-    names: [...ev.names].sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]),
-    text: ev.texts.join('\n') };
+
+function clueMessage(guess, lang) {
+  if (guess.number != null && guess.total) return `I found the number ${guess.number}/${guess.total}! 🔢 Hold still…`;
+  const n = guess.names[0];
+  if (n && (lang === 'ja' || n.length >= 4)) return `Is it "${n}"? 👀 Hold still…`;
+  return null;
 }
 
 async function startLive() {
   stopLive();
-  const me = { stop: false, stream: null, lang: cardLang, ev: newEvidence(), lastKey: '', lastRes: null, topName: '', topStreak: 0, tries: 0 };
+  const me = { stop: false, stream: null, lang: cardLang, ai: !!aiKey(), busy: false, ev: newEvidence(), lastKey: '', lastRes: null,
+    topName: '', topStreak: 0, tries: 0, startedAt: Date.now(), tipAt: 0, tipIdx: 0 };
   live = me;
   const msg = t => { const m = $('#liveMsg'); if (m && !me.stop) m.textContent = t; };
+  const tip = force => {
+    if (!force && Date.now() - me.tipAt < 4000) return;
+    me.tipAt = Date.now();
+    msg(TIPS[me.tipIdx++ % TIPS.length]);
+  };
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    return renderPhotoStart("This browser can't use the live camera here, so let's take a picture instead.");
+    return renderPhotoStart("This browser can't use the live camera here, so let's use a photo instead.");
   }
-  try {
-    me.stream = await navigator.mediaDevices.getUserMedia({ audio: false,
-      video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } } });
-  } catch (e) {
-    if (!me.stop) renderPhotoStart("I couldn't use the camera. A grown-up can allow it in Settings, or take a picture instead.");
+  try { me.stream = await openCamera(); }
+  catch (e) {
+    if (!me.stop) renderPhotoStart("I couldn't use the camera. A grown-up can allow it in Settings, or use a photo instead.");
     return;
   }
   if (me.stop) { me.stream.getTracks().forEach(t => t.stop()); return; }
   const video = $('#vid');
   video.srcObject = me.stream;
   try { await video.play(); } catch (e) {}
+  const ready = async () => { while (!me.stop && (video.videoWidth < 200 || document.hidden)) await sleep(200); return !me.stop; };
 
-  msg(workers[me.lang] ? 'Hold your card inside the box 📦' : 'Getting my magnifying glass ready… 🔍');
+  // ----- Claude reader: a few automatic looks, then Snap! for more -----
+  if (me.ai) {
+    const look = async () => {
+      if (me.busy || !(await ready())) return false;
+      me.busy = true; $('#snapBtn').disabled = true;
+      msg('✨ Looking at your card…');
+      try {
+        const jpeg = await toJpeg(guideCrop(video, $('#vf'), $('#guide')), 1400, 0.88);
+        const r = await askClaude(jpeg);
+        if (me.stop) return true;
+        if (!r.ok) { msg(r.why); if (r.fatal) me.fatal = true; return false; }
+        const c = r.card;
+        if (!c.is_pokemon_card || (!c.name_printed && !c.collector_number)) { msg(c.tip || 'Hold your card inside the box 📦'); return false; }
+        msg(`I think it's ${c.name_english || c.name_printed}! 🔎`);
+        const { list, lang } = await cardsFromClaude(c);
+        if (me.stop) return true;
+        if (!list.length) { msg(`I read "${c.name_printed}" but couldn't find it. Try again, or type the name.`); return false; }
+        pendingPhoto = jpeg;
+        pendingPrefill = { foil: c.foil === 'unsure' ? null : c.foil, first: c.first_edition, fromAI: true };
+        setLang(lang);
+        stopLive();
+        renderResults(list);
+        return true;
+      } finally { me.busy = false; const s = $('#snapBtn'); if (s) s.disabled = false; }
+    };
+    $('#snapBtn').onclick = () => look();
+    await sleep(1500);
+    for (let i = 0; i < 3 && !me.stop && !me.fatal; i++) {
+      if (await look()) return;
+      await sleep(2500);
+    }
+    if (!me.stop && !me.fatal) msg('Put the card in the box and tap 📸 Snap! 👇');
+    return;
+  }
+
+  // ----- Free reader: keep looking, take turns between the whole card, the number, and the name -----
+  msg(workers[me.lang] ? TIPS[0] : 'Getting my magnifying glass ready… 🔍');
   let worker;
   try { worker = await getWorker(me.lang); } catch (e) { msg("I couldn't load the card reader. Are we on Wi-Fi? 📡"); return; }
 
+  const tryMatch = async (guess, force) => {
+    const key = [guess.number, guess.total, guess.setCode, guess.names.slice(0, 2).join(',')].join('|');
+    if ((key !== me.lastKey || force) && (guess.number != null || guess.names.length)) {
+      me.lastKey = key;
+      try { me.lastRes = await findCards(guess, me.lang); } catch (e) { me.lastRes = null; }
+    }
+    return me.lastRes;
+  };
+  const finish = async (crop, list) => {
+    pendingPhoto = await toJpeg(crop, 900);
+    stopLive();
+    renderResults(list);
+  };
+
+  // Snap! looks really hard at one picture, using all three views.
+  $('#snapBtn').onclick = async () => {
+    if (me.busy || !(await ready())) return;
+    me.busy = true; $('#snapBtn').disabled = true;
+    msg('🔍 Looking really hard…');
+    try {
+      const crop = guideCrop(video, $('#vf'), $('#guide'));
+      const views = [[boostContrast(scaled(crop, 1600)), true], [strip(crop, 0.72, 1), false], [strip(crop, 0, 0.22), true]];
+      for (const [canvas, withNames] of views) {
+        const { data } = await worker.recognize(canvas);
+        if (me.stop) return;
+        absorb(me.ev, data, canvas.height, me.lang, withNames);
+      }
+      const res = await tryMatch(bestGuess(me.ev), true);
+      if (me.stop) return;
+      if (res && res.list.length) return finish(crop, res.list);
+      msg("I couldn't read it yet. Tilt it away from the light and try again! ✨");
+    } finally { me.busy = false; const s = $('#snapBtn'); if (s) s.disabled = false; }
+  };
+
   while (!me.stop) {
-    await sleep(250); // a short breather between looks (saves battery)
-    if (!me.stream.active) { if (!me.stop) renderPhotoStart('The camera stopped. Tap Back and try again, or take a picture.'); return; }
-    if (document.hidden || video.videoWidth < 200) { await sleep(400); continue; }
+    await sleep(250);
+    if (!me.stream.active) { if (!me.stop) renderPhotoStart('The camera stopped. Try again, or use a photo.'); return; }
+    if (me.busy || !(await ready())) { await sleep(300); continue; }
     me.tries++;
-    if (me.tries % 3 === 1) msg(TIPS[Math.floor(me.tries / 3) % TIPS.length]);
     const crop = guideCrop(video, $('#vf'), $('#guide'));
-    const lookAtBottom = me.tries % 2 === 0; // take turns: whole card, then a close look at the number
-    const canvas = lookAtBottom ? bottomStrip(crop, 0.28, 2000) : boostContrast(scaled(crop, 1400));
+    const view = me.tries % 3; // 1 = whole card, 2 = number at the bottom, 0 = name at the top
+    const canvas = view === 1 ? boostContrast(scaled(crop, 1400)) : view === 2 ? strip(crop, 0.72, 1) : strip(crop, 0, 0.22);
     let data;
     try { ({ data } = await worker.recognize(canvas)); } catch (e) { await sleep(300); continue; }
-    if (me.stop) return;
-    absorb(me.ev, data, canvas.height, me.lang, !lookAtBottom);
+    if (me.stop || me.busy) continue;
+    absorb(me.ev, data, canvas.height, me.lang, view !== 2);
     const guess = bestGuess(me.ev);
     window.__live = { tries: me.tries, guess };
 
-    const top = guess.names[0] || '';
-    me.topStreak = top && top === me.topName ? me.topStreak + 1 : 1;
-    me.topName = top;
-
-    const key = [guess.number, guess.total, guess.setCode, guess.names.slice(0, 2).join(',')].join('|');
-    if (key !== me.lastKey && (guess.number != null || guess.names.length)) {
-      me.lastKey = key;
-      msg('Ooh, I see something… 👀');
-      try { me.lastRes = await findCards(guess, me.lang); } catch (e) { me.lastRes = null; }
-      if (me.stop) return;
+    if (view !== 2) {
+      const top = guess.names[0] || '';
+      me.topStreak = top && top === me.topName ? me.topStreak + 1 : 1;
+      me.topName = top;
     }
-    const res = me.lastRes;
-    if (res && res.list.length && (res.strong || (res.exact && me.topStreak >= 2))) {
-      pendingPhoto = await new Promise(r => scaled(crop, 900).toBlob(r, 'image/jpeg', 0.82));
-      stopLive();
-      renderResults(res.list);
-      return;
+    const res = await tryMatch(guess);
+    if (me.stop) return;
+    // A number match is certain. A name-only match waits for two looks at the number first.
+    if (res && res.list.length && (res.strong || (res.exact && me.topStreak >= 2 && me.tries >= 6))) return finish(crop, res.list);
+
+    const clue = clueMessage(guess, me.lang);
+    if (clue && Date.now() - me.tipAt > 2500) { me.tipAt = Date.now(); msg(clue); } else tip();
+    if (res && res.list.length && Date.now() - me.startedAt > 10000) {
+      const g = $('#guessBtn');
+      if (g && g.hidden) { g.hidden = false; g.onclick = () => finish(crop, res.list); }
     }
   }
 }
 
-/* ---------------- SCAN: photo (fallback) ---------------- */
+/* ---------------- SCAN: from a photo ---------------- */
 function renderPhotoStart(why) {
   stopLive();
   scanBody().innerHTML = `
-    <h2 class="title-white fun-title">📸 Add a Card</h2>
-    ${langToggleHTML()}
+    <h2 class="title-white fun-title">🖼️ Use a Photo</h2>
+    ${aiKey() ? '<div class="ai-pill">✨ Super reader is on</div>' : langToggleHTML()}
     <div class="panel">
       ${why ? `<p>${esc(why)}</p>` : ''}
-      <p>Put your card on a table with lots of light. Get close so the <b>card fills the picture</b>.</p>
+      <p>Put your card on a table with lots of light. Hold the phone a hand-length away so the picture is sharp.</p>
       <button class="big yellow" id="takeBtn">📷 Take a Picture</button>
-      <button class="big white small" id="pickBtn">🖼️ Pick a Photo</button>
+      <button class="big white small" id="pickBtn">🖼️ Pick from My Photos</button>
       <button class="big white small" id="typeBtn">⌨️ Type the Name</button>
     </div>`;
   wireLangToggle(() => renderPhotoStart(why));
@@ -926,32 +1356,41 @@ function setReading(msg, frac) {
 async function handlePhoto(file) {
   if (!file) return;
   show('scan');
-  const lang = cardLang;
-  let url = '';
+  let lang = cardLang, url = '';
   try {
     const img = await loadImage(file);
     pendingPhoto = await toJpeg(img, 900);
+    pendingPrefill = null;
     url = URL.createObjectURL(pendingPhoto);
     renderReading(url);
+    if (aiKey()) {
+      setReading('✨ Looking at your card…', 0.4);
+      const r = await askClaude(await toJpeg(img, 1600, 0.88));
+      if (!r.ok) return renderNotFound(url, r.why);
+      if (!r.card.is_pokemon_card) return renderNotFound(url, r.card.tip || "I don't see a Pokémon card in that picture.");
+      setReading(`I think it's ${r.card.name_english || r.card.name_printed}! 🔎`, 0.85);
+      const found = await cardsFromClaude(r.card);
+      pendingPrefill = { foil: r.card.foil === 'unsure' ? null : r.card.foil, first: r.card.first_edition, fromAI: true };
+      setLang(found.lang);
+      return found.list.length ? renderResults(found.list) : renderNotFound(url, `I read "${r.card.name_printed}" but couldn't find it. Try typing the name.`);
+    }
     ocrProgress = m => {
-      if (m.status === 'recognizing text') setReading('Reading the words on your card…', 0.35 + m.progress * 0.5);
-      else if (/loading|initializ/.test(m.status)) setReading('Getting my magnifying glass ready…', 0.05 + (m.progress || 0) * 0.3);
+      if (m.status === 'recognizing text') setReading('Reading the words on your card…', 0.3 + m.progress * 0.5);
+      else if (/loading|initializ/.test(m.status)) setReading('Getting my magnifying glass ready…', 0.05 + (m.progress || 0) * 0.25);
     };
     const worker = await getWorker(lang);
     const ev = newEvidence();
-    const canvas = boostContrast(scaled(img, 1600));
-    absorb(ev, (await worker.recognize(canvas)).data, canvas.height, lang, true);
-    let guess = bestGuess(ev);
-    if (guess.number == null || (lang === 'ja' && !guess.setCode)) {
-      setReading('Looking for the card number…', 0.85);
-      const strip = bottomStrip(img);
-      absorb(ev, (await worker.recognize(strip)).data, strip.height, lang, false);
-      guess = bestGuess(ev);
+    const views = [[boostContrast(scaled(img, 1600)), true], [strip(img, 0.55, 1, 2400), false], [strip(img, 0, 0.3, 2400), true]];
+    for (const [canvas, withNames] of views) {
+      absorb(ev, (await worker.recognize(canvas)).data, canvas.height, lang, withNames);
+      const g = bestGuess(ev);
+      if (g.number != null && g.names.length && (lang !== 'ja' || g.setCode)) break;
     }
+    const guess = bestGuess(ev);
     window.__lastParsed = guess;
     setReading('Finding your card…', 0.9);
     const res = await findCards(guess, lang);
-    res.list.length ? renderResults(res.list, url) : renderNotFound(url);
+    res.list.length ? renderResults(res.list) : renderNotFound(url);
   } catch (err) {
     console.error(err);
     const offline = !navigator.onLine || /fetch|network|load/i.test(err.message);
@@ -975,7 +1414,7 @@ function tilesHTML(list) {
     </button>`).join('')}</div>`;
 }
 function wirePicks(root) {
-  root.querySelectorAll('.pick').forEach(b => b.onclick = () => addCard(b.dataset.id, b.dataset.lang));
+  root.querySelectorAll('.pick').forEach(b => b.onclick = () => askQuestions(b.dataset.id, b.dataset.lang));
 }
 
 function renderResults(list) {
@@ -988,7 +1427,7 @@ function renderResults(list) {
       <button class="big white small" id="typeBtn">⌨️ Type the Name</button>
     </div>`;
   wirePicks(scanBody());
-  $('#againBtn').onclick = () => { pendingPhoto = null; renderLive(); };
+  $('#againBtn').onclick = () => { pendingPhoto = null; pendingPrefill = null; renderLive(); };
   $('#typeBtn').onclick = () => renderTypeName();
 }
 
@@ -1002,11 +1441,10 @@ function renderNotFound(url, why) {
       <button class="big yellow" id="againBtn">🔄 Scan Again</button>
       <button class="big white small" id="typeBtn">⌨️ Type the Name</button>
     </div>`;
-  $('#againBtn').onclick = () => { pendingPhoto = null; renderLive(); };
+  $('#againBtn').onclick = () => { pendingPhoto = null; pendingPrefill = null; renderLive(); };
   $('#typeBtn').onclick = () => renderTypeName();
 }
 
-// Typed English name while "Japanese card" is picked: find the Pokémon, then its Japanese cards.
 async function japaneseByEnglishName(q) {
   const en = await searchList(`name=${enc(q)}`, 'en');
   if (!en.length) return [];
@@ -1062,11 +1500,58 @@ function renderTypeName() {
   };
 }
 
-async function addCard(id, lang = 'en') {
+/* ---------------- Questions after the scan: shiny? 1st Edition? ---------------- */
+async function askQuestions(id, lang, opts = {}) {
+  show('scan');
+  scanBody().innerHTML = '<div class="empty"><div class="wiggle">⭐</div><br>Getting your card…</div>';
+  let raw;
+  try { raw = await fetchCard(id, lang); }
+  catch (e) { return renderNotFound('', "I couldn't get that card from the database. Are we on Wi-Fi?"); }
+  const done = opts.onDone || (v => addCard(id, lang, v));
+  const pre = opts.prefill || pendingPrefill || {};
+  const v = raw.variants;
+  let foils = v ? ['normal', 'holo', 'reverse'].filter(k => v[k]) : ['normal', 'holo', 'reverse'];
+  if (!foils.length) foils = ['normal', 'holo', 'reverse'];
+  const askFirst = !!(v && v.firstEdition);
+  let foil = foils.length === 1 ? foils[0] : (foils.includes(pre.foil) ? pre.foil : null);
+  let first = askFirst ? (typeof pre.first === 'boolean' ? pre.first : null) : false;
+  if (foils.length === 1 && !askFirst) return done({ foil: foils[0], first: false });
+
+  const name = raw.name;
+  const render = () => {
+    scanBody().innerHTML = `
+      <h2 class="title-white fun-title">A quick question! 🤔</h2>
+      <div class="panel">
+        <div class="q-card">
+          ${raw.image ? `<img src="${esc(raw.image + '/low.webp')}" alt="">` : placeholder(name)}
+          <div class="q-name">${esc(name)}</div>
+        </div>
+        ${foils.length > 1 ? `
+          <h3>Is your card shiny?</h3>
+          ${pre.fromAI && pre.foil && foils.includes(pre.foil) ? `<div class="ai-guess">✨ I think it's ${esc(FOIL[pre.foil].label)}. Check it!</div>` : ''}
+          ${foils.map(k => `<button class="opt ${foil === k ? 'on' : ''}" data-foil="${k}"><span class="e">${FOIL[k].e}</span><span>${esc(FOIL[k].label)}<small>${esc(FOIL[k].help)}</small></span></button>`).join('')}
+        ` : ''}
+        ${askFirst ? `
+          <h3 style="margin-top:14px">Does it have a "1st Edition" stamp?</h3>
+          <p class="fine" style="margin-top:-4px">It's a tiny black circle with a "1" in it, near the bottom left of the picture.</p>
+          <div class="row2">
+            <button class="opt ${first === true ? 'on' : ''}" data-first="yes"><span class="e">🥇</span><span>Yes</span></button>
+            <button class="opt ${first === false ? 'on' : ''}" data-first="no"><span class="e">🙅</span><span>No</span></button>
+          </div>` : ''}
+      </div>
+      <button class="big yellow" id="qDone" ${foil && first !== null ? '' : 'disabled'}>✅ ${opts.onDone ? 'Save' : 'Add My Card!'}</button>`;
+    scanBody().querySelectorAll('[data-foil]').forEach(b => b.onclick = () => { foil = b.dataset.foil; render(); });
+    scanBody().querySelectorAll('[data-first]').forEach(b => b.onclick = () => { first = b.dataset.first === 'yes'; render(); });
+    $('#qDone').onclick = () => done({ foil, first: !!first });
+  };
+  render();
+}
+
+async function addCard(id, lang = 'en', variant = null) {
   scanBody().innerHTML = '<div class="empty"><div class="wiggle">⭐</div><br>Adding your card…</div>';
   try {
     const raw = await fetchCard(id, lang);
-    const key = recId(id, lang);
+    const key = recKey(id, lang, variant);
     const existing = await DB.get(key);
     let rec;
     if (existing) {
@@ -1076,11 +1561,11 @@ async function addCard(id, lang = 'en') {
       const en = lang === 'ja' ? await englishInfo(raw).catch(() => null) : null;
       const card = normalize(raw, lang, en);
       card.releaseDate = await releaseDateOf(raw, lang);
-      rec = { id: key, cardId: id, lang, card, price: pickPrice(raw), priceAt: Date.now(),
+      rec = { id: key, cardId: id, lang, card, variant, price: pickPrice(raw, variant), priceAt: Date.now(),
               count: 1, addedAt: Date.now(), photo: pendingPhoto || null };
     }
     await DB.put(rec);
-    pendingPhoto = null;
+    pendingPhoto = null; pendingPrefill = null;
     confetti();
     toast(existing ? `Another ${rec.card.name}! Now you have ${rec.count}! 🎉` : `You got ${rec.card.name}! 🎉`);
     showDetail(key);
@@ -1090,19 +1575,43 @@ async function addCard(id, lang = 'en') {
   }
 }
 
+// Change shiny type / 1st Edition later. Moves the card to its new spot (and merges if it's already there).
+async function changeVariant(rec) {
+  const lang = rec.lang || 'en', cardId = rec.cardId || rec.id;
+  await askQuestions(cardId, lang, { prefill: rec.variant || {}, onDone: async variant => {
+    const raw = await fetchCard(cardId, lang).catch(() => null);
+    const key = recKey(cardId, lang, variant);
+    const updated = { ...rec, id: key, variant, price: raw ? pickPrice(raw, variant) : rec.price, priceAt: Date.now() };
+    if (key !== rec.id) {
+      const other = await DB.get(key);
+      if (other) { updated.count += other.count; updated.addedAt = Math.min(other.addedAt, rec.addedAt); updated.photo = rec.photo || other.photo; }
+      await DB.del(rec.id);
+    }
+    await DB.put(updated);
+    toast('Saved! ✨');
+    showDetail(key);
+  } });
+}
+
 /* ---------------- DETAIL ---------------- */
 async function showDetail(id) {
   const rec = await DB.get(id);
   if (!rec) return show('home');
   const c = rec.card, lang = rec.lang || 'en';
-  // Cards saved before dates were added: look the date up once.
   if (c.releaseDate === undefined) {
     try { c.releaseDate = await releaseDateOf(await fetchCard(rec.cardId || rec.id, lang), lang); await DB.put(rec); } catch (e) {}
   }
-  const facts = kidFacts(c, rec.price);
+  const facts = kidFacts(c, rec.price, rec.variant);
   const speech = [`This is ${c.name}!`, ...facts.map(f => f.say)].join(' ');
   const mine = rec.photo ? URL.createObjectURL(rec.photo) : null;
   const official = c.image || mine;
+  const v = rec.variant;
+  const tags = [];
+  if (v && FOIL[v.foil] && FOIL[v.foil].tag) tags.push(`<span class="tag shiny">${esc(FOIL[v.foil].tag)}</span>`);
+  if (v && v.first) tags.push('<span class="tag shiny">🥇 1st Edition</span>');
+  if (v && v.foil === 'normal') tags.push('<span class="tag">⚪ Not shiny</span>');
+  if (c.types[0]) tags.push(`<span class="tag">${TYPE_EMOJI[c.types[0]] || ''} ${esc(c.types[0])}</span>`);
+  if (c.hp) tags.push(`<span class="tag">❤️ ${esc(c.hp)} HP</span>`);
   $('#detailBody').innerHTML = `
     <div class="detail-wrap" style="--tc:${typeColor(c)}">
       <div>
@@ -1112,6 +1621,7 @@ async function showDetail(id) {
       <div>
         <h2 class="detail-name fun-title">${esc(c.name)}</h2>
         ${c.nameJa ? `<p class="detail-ja">🇯🇵 ${esc(c.nameJa)}</p>` : ''}
+        <div class="tags">${tags.join('')}</div>
         <div style="height:16px"></div>
         <button class="big yellow" id="readBtn">🔊 Read It to Me</button>
         <div class="panel count-row">
@@ -1122,6 +1632,7 @@ async function showDetail(id) {
         <div class="panel"><ul class="facts">
           ${facts.map(f => `<li><span class="ic">${f.ic}</span><span>${esc(f.show || f.say)}</span></li>`).join('')}
         </ul></div>
+        <button class="big white small" id="shinyBtn">✨ ${v ? 'Change Shiny Type' : 'Is It Shiny? Tell Me!'}</button>
         <div class="panel fine">
           ${c.setName ? `From the <b>${esc(c.setName)}</b> set · #${esc(c.number)}${c.setTotal ? '/' + esc(c.setTotal) : ''}<br>` : ''}
           ${c.illustrator ? `Art by ${esc(c.illustrator)}<br>` : ''}
@@ -1144,6 +1655,7 @@ async function showDetail(id) {
     flip.textContent = showingMine ? '🃏 See the Real Card' : '🖼️ See My Photo';
   };
   $('#readBtn').onclick = () => speak(speech);
+  $('#shinyBtn').onclick = () => changeVariant(rec);
   $('#plusBtn').onclick = async () => { rec.count++; await DB.put(rec); showDetail(id); };
   $('#minusBtn').onclick = async () => {
     if (rec.count <= 1) return toast('Tap Remove if you gave this card away');
@@ -1153,7 +1665,7 @@ async function showDetail(id) {
     try {
       memo.delete(`${api(lang)}/cards/${enc(rec.cardId || rec.id)}`);
       const raw = await fetchCard(rec.cardId || rec.id, lang);
-      rec.price = pickPrice(raw); rec.priceAt = Date.now();
+      rec.price = pickPrice(raw, rec.variant); rec.priceAt = Date.now();
       await DB.put(rec); toast('Price updated! 💰'); showDetail(id);
     } catch (e) { toast("Couldn't check the price right now"); }
   };
@@ -1163,13 +1675,50 @@ async function showDetail(id) {
   };
 }
 
+/* ---------------- Grown-ups: Claude key ---------------- */
+function fillAiSettings() {
+  $('#aiKeyIn').value = '';
+  $('#aiKeyIn').placeholder = aiKey() ? 'Key saved ✔ (paste a new one to change it)' : 'Paste your Claude API key';
+  $('#aiModelSel').value = aiModel();
+  $('#aiStatus').textContent = aiKey() ? '✨ The Claude reader is on.' : 'The free reader is on.';
+}
+$('#aiModelSel').addEventListener('change', e => { store.set('ck-claude-model', e.target.value); });
+$('#aiSave').addEventListener('click', async () => {
+  const typed = $('#aiKeyIn').value.trim();
+  const key = typed || aiKey();
+  if (!key) return toast('Paste a key first');
+  store.set('ck-claude-model', $('#aiModelSel').value);
+  $('#aiStatus').textContent = 'Testing the key…';
+  try {
+    const Anthropic = await loadAnthropic();
+    const client = new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true, maxRetries: 1 });
+    await client.messages.create({ model: $('#aiModelSel').value, max_tokens: 1000, output_config: { effort: 'low' },
+      messages: [{ role: 'user', content: 'Reply with the single word: ready' }] });
+    store.set('ck-claude-key', key);
+    fillAiSettings();
+    $('#aiStatus').textContent = '✅ It works! The Claude reader is on.';
+  } catch (err) {
+    let why = "That didn't work. Check the key and your internet connection.";
+    try {
+      const Anthropic = await loadAnthropic();
+      if (err instanceof Anthropic.AuthenticationError) why = "❌ That key didn't work. Check it was copied completely.";
+      else if (err instanceof Anthropic.PermissionDeniedError) why = "❌ That key isn't allowed to use this model.";
+      else if (err instanceof Anthropic.BadRequestError) why = '❌ The account may need credits added at platform.claude.com.';
+      else if (err instanceof Anthropic.RateLimitError) why = '⏳ Too many requests. Try again in a minute.';
+      else if (err instanceof Anthropic.APIConnectionError) why = "📡 Couldn't reach Claude. Check the internet connection.";
+    } catch (e) { why = "📡 Couldn't load the Claude library. Check the internet connection."; }
+    $('#aiStatus').textContent = why;
+  }
+});
+$('#aiRemove').addEventListener('click', () => { store.set('ck-claude-key', null); fillAiSettings(); toast('Key removed. Using the free reader.'); });
+
 /* ---------------- Backup / restore ---------------- */
 const blobToDataURL = b => new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(b); });
 $('#backupBtn').addEventListener('click', async () => {
   const all = await DB.all();
   const cards = await Promise.all(all.map(async r => ({ ...r, photo: r.photo ? await blobToDataURL(r.photo) : null })));
   const name = `my-cards-${new Date().toISOString().slice(0, 10)}.json`;
-  const file = new File([JSON.stringify({ app: 'card-keeper', version: 2, cards })], name, { type: 'application/json' });
+  const file = new File([JSON.stringify({ app: 'card-keeper', version: 3, cards })], name, { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], title: 'Card Keeper backup' }); return; } catch (e) { if (e.name === 'AbortError') return; }
   }
