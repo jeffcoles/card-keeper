@@ -8,19 +8,33 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Card Keeper">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#4361ee">
+<meta name="theme-color" content="#6f7bff">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
 <style>
-  :root { --bg1:#4cc9f0; --bg2:#4361ee; --ink:#1d1b3a; --yellow:#ffd23f; --red:#ef476f; --green:#06d6a0; }
+  :root {
+    --ink: #2a2158;
+    --yellow: #ffd23f; --yellow-d: #e2a800;
+    --pink: #ff5fa2;   --pink-d: #d63c80;
+    --mint: #3ee0b5;   --mint-d: #1fae88;
+    --purple: #8f5cff; --purple-d: #6a3bd6;
+    --sky: #4cc9f0;
+    --font: "Fredoka", "Hiragino Maru Gothic ProN", "Hiragino Sans", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   [hidden] { display: none !important; }
   html, body { margin: 0; min-height: 100%; }
   body {
-    font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, sans-serif;
-    color: var(--ink);
-    background: linear-gradient(160deg, var(--bg1), var(--bg2)) fixed;
+    font-family: var(--font); font-weight: 500; color: var(--ink);
+    background:
+      radial-gradient(circle at 12px 12px, rgba(255,255,255,.22) 3px, transparent 4px) 0 0 / 46px 46px,
+      radial-gradient(circle at 35px 35px, rgba(255,255,255,.14) 5px, transparent 6px) 0 0 / 46px 46px,
+      linear-gradient(165deg, #5fd6ff 0%, #6f7bff 55%, #b86bff 100%) fixed;
+    background-attachment: fixed;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     -webkit-user-select: none; user-select: none;
   }
@@ -28,62 +42,105 @@
   .screen { display: none; min-height: 100vh; padding: 16px 16px 150px; max-width: 1100px; margin: 0 auto; }
   .screen.on { display: block; }
 
-  header.top { display: flex; align-items: center; justify-content: space-between; color: #fff; }
-  h1 { font-size: 36px; margin: 8px 0; text-shadow: 0 3px 0 rgba(0,0,0,.15); }
-  h2 { font-size: 30px; margin: 4px 0 12px; }
-  .gear { border: 0; background: rgba(255,255,255,.25); border-radius: 14px; width: 48px; height: 48px; font-size: 24px; }
+  .fun-title { font-weight: 700; color: #fff; letter-spacing: .5px;
+    text-shadow: 0 3px 0 var(--pink), 0 6px 0 rgba(42,33,88,.25); }
+  header.top { display: flex; align-items: center; justify-content: space-between; }
+  h1 { font-size: 40px; margin: 8px 0; }
+  .title-white { font-size: 30px; margin: 4px 0 14px; line-height: 1.2; }
+  .gear { border: 0; background: rgba(255,255,255,.3); border-radius: 16px; width: 52px; height: 52px; font-size: 26px; }
 
   .stats { display: flex; gap: 10px; flex-wrap: wrap; margin: 6px 0 14px; }
-  .bubble { background: #fff; border-radius: 999px; padding: 10px 18px; font-size: 21px; font-weight: 800; box-shadow: 0 4px 0 rgba(0,0,0,.12); }
-  .sorts { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-  .chip { border: 0; border-radius: 999px; padding: 10px 16px; font-size: 18px; font-weight: 800; background: rgba(255,255,255,.3); color: #fff; }
-  .chip.on { background: #fff; color: var(--bg2); }
+  .bubble { border-radius: 999px; padding: 10px 18px; font-size: 21px; font-weight: 700; }
+  .bubble.y { background: var(--yellow); box-shadow: 0 5px 0 var(--yellow-d); }
+  .bubble.p { background: var(--pink); color: #fff; box-shadow: 0 5px 0 var(--pink-d); }
+  .sorts { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .chip { border: 0; border-radius: 999px; padding: 9px 16px; font-size: 18px; font-weight: 600; background: rgba(255,255,255,.3); color: #fff; }
+  .chip.on { background: #fff; color: var(--purple); box-shadow: 0 4px 0 rgba(42,33,88,.2); }
 
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
-  .tile { position: relative; background: #fff; border: 0; border-radius: 18px; padding: 8px; text-align: center; box-shadow: 0 6px 0 rgba(0,0,0,.12); }
-  .tile:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0,0,0,.12); }
-  .tile img { width: 100%; aspect-ratio: 245 / 342; object-fit: contain; border-radius: 10px; background: #eef1ff; display: block; }
-  .tile .nm { font-weight: 800; font-size: 17px; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tile .sub { font-size: 13px; color: #667; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tile .badge { position: absolute; top: -6px; right: -6px; background: var(--red); color: #fff; border: 3px solid #fff; border-radius: 999px; min-width: 40px; height: 40px; display: grid; place-items: center; font-weight: 900; font-size: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+  .tile { position: relative; background: #fff; border: 5px solid var(--tc, #fff); border-radius: 22px; padding: 7px; text-align: center; box-shadow: 0 7px 0 rgba(42,33,88,.22); }
+  .tile:active { transform: translateY(3px) rotate(-1deg); box-shadow: 0 3px 0 rgba(42,33,88,.22); }
+  .tile img, .tile .ph { width: 100%; aspect-ratio: 245 / 342; object-fit: contain; border-radius: 12px; background: #f1efff; display: block; }
+  .ph { display: grid !important; place-items: center; align-content: center; gap: 6px; padding: 8px;
+        background: linear-gradient(160deg, #ffe17a, #ff9ac6) !important; color: var(--ink); font-weight: 700; font-size: 16px; }
+  .ph b { font-size: 46px; }
+  .tile .nm { font-weight: 700; font-size: 18px; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .sub { font-size: 14px; color: #6b6491; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .badge { position: absolute; top: -10px; right: -10px; background: var(--pink); color: #fff; border: 4px solid #fff; border-radius: 999px; min-width: 44px; height: 44px; display: grid; place-items: center; font-weight: 700; font-size: 18px; box-shadow: 0 3px 0 var(--pink-d); }
+  .tile .flag { position: absolute; top: -10px; left: -10px; z-index: 1; font-size: 20px; line-height: 1; background: #fff; border-radius: 999px; padding: 7px 8px; box-shadow: 0 3px 0 rgba(42,33,88,.25); }
 
-  .big { display: block; width: 100%; border: 0; border-radius: 22px; padding: 20px; font-size: 24px; font-weight: 900; box-shadow: 0 6px 0 rgba(0,0,0,.18); margin: 0 0 14px; }
-  .big:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+  .big { display: block; width: 100%; border: 0; border-radius: 24px; padding: 18px; font-size: 24px; font-weight: 700; margin: 0 0 16px; }
+  .big:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.2) !important; }
   .big.small { font-size: 19px; padding: 14px; }
-  .yellow { background: var(--yellow); } .white { background: #fff; } .green { background: var(--green); }
-  .red { background: var(--red); color: #fff; }
-  .fab { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom)); width: min(92vw, 460px); font-size: 28px; padding: 22px; z-index: 5; }
-  .fab:active { transform: translate(-50%, 4px); }
+  .yellow { background: var(--yellow); box-shadow: 0 6px 0 var(--yellow-d); }
+  .pink   { background: var(--pink); color: #fff; box-shadow: 0 6px 0 var(--pink-d); }
+  .mint   { background: var(--mint); box-shadow: 0 6px 0 var(--mint-d); }
+  .purple { background: var(--purple); color: #fff; box-shadow: 0 6px 0 var(--purple-d); }
+  .white  { background: #fff; box-shadow: 0 6px 0 #c8c3ff; }
+  .fab { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom)); width: min(92vw, 460px); font-size: 28px; padding: 20px; z-index: 5; animation: bob 2.4s ease-in-out infinite; }
+  .fab:active { transform: translate(-50%, 4px); animation: none; }
+  @keyframes bob { 50% { transform: translate(-50%, -5px); } }
 
-  .back { border: 0; background: rgba(255,255,255,.3); color: #fff; border-radius: 999px; padding: 12px 20px; font-size: 20px; font-weight: 800; margin-bottom: 14px; }
-  .panel { background: #fff; border-radius: 24px; padding: 20px; box-shadow: 0 6px 0 rgba(0,0,0,.12); margin-bottom: 16px; }
+  .back { border: 0; background: rgba(255,255,255,.3); color: #fff; border-radius: 999px; padding: 11px 20px; font-size: 20px; font-weight: 600; margin-bottom: 14px; }
+  .panel { background: #fff; border-radius: 28px; padding: 20px; box-shadow: 0 8px 0 rgba(42,33,88,.22); margin-bottom: 18px; }
   .panel p { font-size: 20px; line-height: 1.4; margin: 6px 0 14px; }
-  .title-white { color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.15); font-size: 30px; margin: 4px 0 14px; }
-  .empty { color: #fff; text-align: center; font-size: 25px; font-weight: 800; padding: 40px 10px; line-height: 1.5; }
+  .empty { color: #fff; text-align: center; font-size: 25px; font-weight: 600; padding: 40px 10px; line-height: 1.5; text-shadow: 0 2px 0 rgba(42,33,88,.25); }
+  .empty .mascot { width: 140px; height: 140px; border-radius: 32px; display: block; margin: 0 auto 16px; box-shadow: 0 8px 0 rgba(42,33,88,.25); animation: bob2 2.4s ease-in-out infinite; }
+  @keyframes bob2 { 50% { transform: translateY(-8px) rotate(3deg); } }
 
-  .photo-prev { display: block; max-width: 220px; max-height: 260px; margin: 0 auto 14px; border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
-  .bar { height: 22px; background: #e8ebff; border-radius: 999px; overflow: hidden; margin: 10px 0; }
-  .bar > div { height: 100%; width: 5%; background: var(--green); border-radius: 999px; transition: width .3s; }
+  /* language choice */
+  .lang { display: flex; gap: 10px; margin-bottom: 14px; }
+  .langbtn { flex: 1; border: 0; border-radius: 18px; padding: 12px 8px; font-size: 18px; font-weight: 600; background: rgba(255,255,255,.3); color: #fff; }
+  .langbtn.on { background: #fff; color: var(--purple); box-shadow: 0 5px 0 #c8c3ff; }
+
+  /* live camera */
+  .viewfinder { position: relative; width: 100%; max-width: 520px; margin: 0 auto 12px; aspect-ratio: 3 / 4; max-height: 62vh;
+    border-radius: 30px; overflow: hidden; background: #2a2158; border: 5px solid #fff; box-shadow: 0 8px 0 rgba(42,33,88,.25); }
+  .viewfinder video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .guide { position: absolute; top: 50%; left: 50%; height: 86%; aspect-ratio: 63 / 88; transform: translate(-50%, -50%);
+    border-radius: 20px; box-shadow: 0 0 0 999px rgba(42,33,88,.42); }
+  .guide i { position: absolute; width: 46px; height: 46px; border: 0 solid var(--yellow); animation: pulse 1.2s ease-in-out infinite; }
+  .guide i:nth-child(1) { top: -4px; left: -4px; border-top-width: 8px; border-left-width: 8px; border-top-left-radius: 20px; }
+  .guide i:nth-child(2) { top: -4px; right: -4px; border-top-width: 8px; border-right-width: 8px; border-top-right-radius: 20px; }
+  .guide i:nth-child(3) { bottom: -4px; left: -4px; border-bottom-width: 8px; border-left-width: 8px; border-bottom-left-radius: 20px; }
+  .guide i:nth-child(4) { bottom: -4px; right: -4px; border-bottom-width: 8px; border-right-width: 8px; border-bottom-right-radius: 20px; }
+  @keyframes pulse { 50% { opacity: .55; } }
+  .scanline { position: absolute; left: 20%; right: 20%; top: 10%; height: 5px; border-radius: 5px;
+    background: linear-gradient(90deg, transparent, var(--mint), transparent); animation: sweep 1.8s ease-in-out infinite alternate; }
+  @keyframes sweep { to { top: 88%; } }
+  .status { text-align: center; color: #fff; font-size: 22px; font-weight: 600; min-height: 2.8em; line-height: 1.3; text-shadow: 0 2px 0 rgba(42,33,88,.3); }
+
+  .photo-prev { display: block; max-width: 220px; max-height: 260px; margin: 0 auto 14px; border-radius: 16px; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  .bar { height: 22px; background: #ecebff; border-radius: 999px; overflow: hidden; margin: 10px 0; }
+  .bar > div { height: 100%; width: 5%; background: linear-gradient(90deg, var(--mint), var(--sky)); border-radius: 999px; transition: width .3s; }
   .center { text-align: center; }
   .wiggle { display: inline-block; animation: wig 1s ease-in-out infinite; font-size: 60px; }
   @keyframes wig { 50% { transform: rotate(-15deg) scale(1.1); } }
 
-  .search { width: 100%; font: inherit; font-size: 22px; padding: 16px; border-radius: 16px; border: 3px solid #d7dcff; margin-bottom: 12px; -webkit-user-select: text; user-select: text; }
+  .search { width: 100%; font: inherit; font-size: 22px; padding: 16px; border-radius: 18px; border: 4px solid #dcd8ff; margin-bottom: 14px; -webkit-user-select: text; user-select: text; }
 
   .detail-wrap { display: block; }
-  @media (min-width: 760px) { .detail-wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 22px; align-items: start; } }
-  .detail-img { width: min(100%, 420px); display: block; margin: 0 auto 14px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.3); background: #fff; }
-  .detail-name { color: #fff; font-size: 40px; margin: 0 0 12px; text-shadow: 0 3px 0 rgba(0,0,0,.18); }
+  @media (min-width: 760px) { .detail-wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 24px; align-items: start; } }
+  .detail-img { width: min(100%, 420px); display: block; margin: 0 auto 16px; border-radius: 18px; border: 6px solid var(--tc, #fff); box-shadow: 0 10px 0 rgba(42,33,88,.25); background: #fff; }
+  .detail-img.ph { aspect-ratio: 245 / 342; font-size: 22px; }
+  .detail-name { font-size: 42px; margin: 0; line-height: 1.1; }
+  .detail-ja { color: #fff; font-size: 24px; font-weight: 600; margin: 6px 0 0; opacity: .95; }
   .facts { margin: 0; padding: 0; }
-  .facts li { list-style: none; display: flex; gap: 12px; align-items: flex-start; font-size: 21px; line-height: 1.35; padding: 12px 0; border-bottom: 2px dashed #eceefa; }
+  .facts li { list-style: none; display: flex; gap: 14px; align-items: center; font-size: 21px; line-height: 1.35; padding: 10px 0; border-bottom: 3px dotted #ecebff; }
   .facts li:last-child { border-bottom: 0; }
-  .facts .ic { font-size: 30px; width: 40px; flex: none; text-align: center; line-height: 1; }
-  .count-row { display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 24px; font-weight: 900; }
-  .round { border: 0; width: 56px; height: 56px; border-radius: 50%; font-size: 30px; font-weight: 900; background: #eef1ff; }
-  .fine { font-size: 15px; color: #667; line-height: 1.5; }
+  .facts .ic { font-size: 26px; width: 50px; height: 50px; flex: none; border-radius: 50%; display: grid; place-items: center; }
+  .facts li:nth-child(4n+1) .ic { background: #fff3c4; }
+  .facts li:nth-child(4n+2) .ic { background: #ffd9ea; }
+  .facts li:nth-child(4n+3) .ic { background: #d4fbef; }
+  .facts li:nth-child(4n+4) .ic { background: #e6dcff; }
+  .count-row { display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 24px; font-weight: 700; }
+  .round { border: 0; width: 58px; height: 58px; border-radius: 50%; font-size: 30px; font-weight: 700; background: var(--yellow); box-shadow: 0 4px 0 var(--yellow-d); }
+  .fine { font-size: 15px; color: #6b6491; line-height: 1.5; }
   .row2 { display: flex; gap: 10px; } .row2 > * { flex: 1; }
+  .speaking { animation: glow 1s ease-in-out infinite; }
+  @keyframes glow { 50% { box-shadow: 0 6px 0 var(--yellow-d), 0 0 0 8px rgba(255,210,63,.45); } }
 
-  #toast { position: fixed; left: 50%; top: calc(16px + env(safe-area-inset-top)); transform: translate(-50%, -150%); background: #fff; border-radius: 999px; padding: 14px 22px; font-size: 20px; font-weight: 800; box-shadow: 0 8px 24px rgba(0,0,0,.25); transition: transform .3s; z-index: 20; max-width: 92vw; text-align: center; }
+  #toast { position: fixed; left: 50%; top: calc(16px + env(safe-area-inset-top)); transform: translate(-50%, -160%); background: #fff; border-radius: 22px; padding: 14px 22px; font-size: 20px; font-weight: 600; box-shadow: 0 6px 0 rgba(42,33,88,.25); transition: transform .3s; z-index: 20; width: max-content; max-width: 92vw; text-align: center; }
   #toast.show { transform: translate(-50%, 0); }
   .confetti { position: fixed; top: -50px; font-size: 36px; pointer-events: none; z-index: 30; animation: fall 2s ease-in forwards; }
   @keyframes fall { to { transform: translateY(115vh) rotate(600deg); } }
@@ -94,30 +151,31 @@
 <!-- ============ HOME: the collection ============ -->
 <section id="home" class="screen on">
   <header class="top">
-    <h1>⭐ My Cards</h1>
+    <h1 class="fun-title">⭐ My Cards</h1>
     <button class="gear" id="grownBtn" aria-label="Grown-ups settings">⚙️</button>
   </header>
   <div class="stats">
-    <div class="bubble" id="statCount">🃏 0 cards</div>
-    <div class="bubble" id="statValue">💰 $0</div>
+    <div class="bubble y" id="statCount">🃏 0 cards</div>
+    <div class="bubble p" id="statValue">💰 $0</div>
   </div>
   <div class="sorts" id="sorts">
     <button class="chip on" data-sort="new">🆕 Newest</button>
     <button class="chip" data-sort="value">💰 Most Valuable</button>
+    <button class="chip" data-sort="old">📅 Oldest Card</button>
     <button class="chip" data-sort="name">🔤 A to Z</button>
   </div>
   <div id="grid" class="grid"></div>
-  <div id="empty" class="empty" hidden>No cards yet!<br>Tap the big yellow button<br>to add your first one 👇</div>
+  <div id="empty" class="empty" hidden><img class="mascot" src="icon-180.png" alt="">No cards yet!<br>Tap the big yellow button<br>to add your first one 👇</div>
   <button class="big yellow fab" id="addBtn">📸 Add a Card</button>
 </section>
 
-<!-- ============ SCAN: take a picture and find the card ============ -->
+<!-- ============ SCAN ============ -->
 <section id="scan" class="screen">
   <button class="back" data-go="home">⬅ Back</button>
   <div id="scanBody"></div>
 </section>
 
-<!-- ============ DETAIL: one card ============ -->
+<!-- ============ DETAIL ============ -->
 <section id="detail" class="screen">
   <button class="back" data-go="home">⬅ My Cards</button>
   <div id="detailBody"></div>
@@ -126,16 +184,19 @@
 <!-- ============ GROWN-UPS ============ -->
 <section id="grown" class="screen">
   <button class="back" data-go="home">⬅ Back</button>
-  <h2 class="title-white">⚙️ For Grown-ups</h2>
+  <h2 class="title-white fun-title">⚙️ For Grown-ups</h2>
   <div class="panel">
     <p><b>Save a backup.</b> The cards are only stored on this device, in this browser. Save a backup now and then so nothing gets lost.</p>
-    <button class="big green small" id="backupBtn">💾 Save a Backup</button>
+    <button class="big mint small" id="backupBtn">💾 Save a Backup</button>
     <button class="big white small" id="restoreBtn">📂 Restore from Backup</button>
   </div>
   <div class="panel">
-    <p class="fine"><b>Keep it on the Home Screen.</b> In Safari, tap Share, then "Add to Home Screen". It opens like an app, and Safari won't clear its saved cards after a week of not using it.</p>
-    <p class="fine"><b>Prices</b> are TCGplayer market prices (from TCGdex) for a card in near-mint condition. Played or bent cards are worth less. When a card comes in several versions (normal, holo, reverse holo), the app shows the lowest price.</p>
-    <p class="fine"><b>Card reading</b> happens on this device. Card info comes from the free TCGdex database. Photos stay on this device.</p>
+    <p class="fine"><b>No sound from "Read It to Me"?</b> iPhones mute website sounds when the silent switch (or Action button) is set to silent. Turn silent mode off and turn the volume up.</p>
+    <p class="fine"><b>Camera.</b> "Add a Card" uses the live camera and keeps reading until it finds the card. If the camera was blocked, allow it for Safari in Settings › Apps › Safari › Camera, or use "Take a Picture" instead.</p>
+    <p class="fine"><b>Keep it on the Home Screen.</b> In Safari, tap Share › Add to Home Screen. It opens like an app, and Safari won't clear its saved cards after a week of not using it.</p>
+    <p class="fine"><b>Prices.</b> English cards use TCGplayer market prices for a near-mint card. When a card comes in several versions, the app shows the lowest. Japanese cards use Cardmarket (Europe) prices, changed from euros at a fixed rate, so they're rougher. Played or bent cards are worth less.</p>
+    <p class="fine"><b>Dates</b> are when the card's set first came out.</p>
+    <p class="fine"><b>Privacy.</b> Card reading happens on this device. Card info comes from the free TCGdex database. Photos stay on this device.</p>
     <p class="fine">Pokémon and card images are © Nintendo / Creatures / GAME FREAK / The Pokémon Company. This is a personal, unofficial collection tracker.</p>
   </div>
 </section>
@@ -148,18 +209,25 @@
 <script>
 'use strict';
 /* =====================================================================
-   CARD KEEPER: take a picture of a Pokémon card, find out what it is,
-   and keep it in your collection.
-   Card info + prices: TCGdex (https://tcgdex.dev), free, no key needed.
+   CARD KEEPER: show a Pokémon card to the camera, find out what it is,
+   and keep it in your collection. Works with English and Japanese cards.
+   Card info, dates and prices: TCGdex (https://tcgdex.dev), free, no key.
    Card reading: Tesseract.js, which runs on the device.
    Collection: IndexedDB, which stays on the device.
    ===================================================================== */
 
-const API = 'https://api.tcgdex.net/v2/en';
+const API_ROOT = 'https://api.tcgdex.net/v2/';
+const api = lang => API_ROOT + (lang === 'ja' ? 'ja' : 'en');
+const EUR_TO_USD = 1.08; // Japanese card prices come in euros
 const TESSERACT_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const enc = encodeURIComponent;
+
+let cardLang = (() => { try { return localStorage.getItem('ck-lang') || 'en'; } catch (e) { return 'en'; } })();
+function setLang(l) { cardLang = l; try { localStorage.setItem('ck-lang', l); } catch (e) {} }
 
 /* ---------------- Storage (IndexedDB) ---------------- */
 const DB = (() => {
@@ -189,34 +257,87 @@ const DB = (() => {
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 /* ---------------- Card database (TCGdex) ---------------- */
+const memo = new Map();
 async function getJSON(url) {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error('Card database error ' + r.status);
-  return r.json();
+  if (memo.has(url)) return memo.get(url);
+  const p = fetch(url).then(r => { if (!r.ok) throw new Error('Card database error ' + r.status); return r.json(); });
+  memo.set(url, p);
+  p.catch(() => memo.delete(url));
+  return p;
 }
-// Skip digital-only "TCG Pocket" cards and entries without a picture.
-const usable = c => c && c.image && !c.image.includes('/tcgp/');
-const searchList = async query => (await getJSON(`${API}/cards?${query}`)).filter(usable);
-const fetchCard = id => getJSON(`${API}/cards/${encodeURIComponent(id)}`);
-const thumbOf = c => c.image + '/low.webp';
+// Skip digital-only "TCG Pocket" cards. English cards need a picture; many older
+// Japanese cards have none, so those are kept (cards with pictures first).
+const isPocket = c => (c.image && c.image.includes('/tcgp/')) || /^(A\d|P-A)/.test(c.id);
+async function searchList(query, lang = 'en') {
+  const list = (await getJSON(`${api(lang)}/cards?${query}`)).filter(c => c && !isPocket(c));
+  if (lang !== 'ja') return list.filter(c => c.image);
+  return list.slice().sort((a, b) => (b.image ? 1 : 0) - (a.image ? 1 : 0));
+}
+const fetchCard = (id, lang = 'en') => getJSON(`${api(lang)}/cards/${enc(id)}`);
+const fetchSet = (id, lang = 'en') => getJSON(`${api(lang)}/sets/${enc(id)}`);
+const thumbOf = c => (c && c.image ? c.image + '/low.webp' : '');
+const recId = (id, lang) => (lang === 'ja' ? 'ja:' + id : id);
+const setIdOf = c => c.id.slice(0, c.id.lastIndexOf('-'));
 
-function normalize(c) {
+const hasJapanese = s => /[぀-ヿ一-鿿]/.test(s);
+const toKatakana = s => s.replace(/[ぁ-ゖ]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60));
+
+// Which sets have N cards? ("4/102" means the set has 102.)
+const setsByTotal = {};
+async function setsWithTotal(total, lang) {
+  if (!setsByTotal[lang]) {
+    const m = new Map();
+    for (const s of await getJSON(`${api(lang)}/sets`)) {
+      const t = s.cardCount && s.cardCount.official;
+      if (t) { if (!m.has(t)) m.set(t, new Set()); m.get(t).add(s.id); }
+    }
+    setsByTotal[lang] = m;
+  }
+  return setsByTotal[lang].get(total) || new Set();
+}
+
+// For a Japanese card: the Pokémon's English name and Pokédex entry, found by its Pokédex number.
+async function englishInfo(raw) {
+  const dex = raw.dexId && raw.dexId[0];
+  if (!dex) return null;
+  const list = (await getJSON(`${api('en')}/cards?dexId=eq:${dex}`)).filter(c => !isPocket(c));
+  const counts = {};
+  for (const c of list) counts[c.name] = (counts[c.name] || 0) + 1;
+  const best = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+  if (!best) return null;
+  let description = null;
+  for (const c of list.filter(c => c.name === best[0]).reverse().slice(0, 3)) {
+    try { description = (await fetchCard(c.id, 'en')).description; } catch (e) {}
+    if (description) break;
+  }
+  const suffix = (raw.name.match(/((?:\s*(?:ex|EX|GX|VMAX|VSTAR|V|BREAK|LV\.X|☆|δ))+)\s*$/) || [])[1];
+  return { name: best[0] + (suffix ? ' ' + suffix.trim() : ''), description };
+}
+
+async function releaseDateOf(raw, lang) {
+  try { return raw.set && raw.set.id ? (await fetchSet(raw.set.id, lang)).releaseDate || null : null; }
+  catch (e) { return null; }
+}
+
+function normalize(c, lang = 'en', en = null) {
+  const ja = lang === 'ja';
   return {
-    id: c.id, name: c.name, category: c.category,
+    id: c.id, lang, category: c.category,
+    name: ja && en ? en.name : c.name, nameJa: ja ? c.name : null,
     image: c.image ? c.image + '/high.webp' : null,
     thumb: c.image ? c.image + '/low.webp' : null,
-    hp: c.hp, types: c.types || [], stage: c.stage, evolveFrom: c.evolveFrom,
+    hp: c.hp, types: c.types || [], stage: c.stage, evolveFrom: ja ? null : c.evolveFrom,
     attacks: (c.attacks || []).map(a => ({ name: a.name, damage: a.damage, effect: a.effect })),
     abilities: (c.abilities || []).map(a => ({ name: a.name, effect: a.effect })),
-    weaknesses: c.weaknesses || [], rarity: c.rarity, description: c.description,
-    effect: c.effect, trainerType: c.trainerType, energyType: c.energyType,
+    weaknesses: c.weaknesses || [], rarity: c.rarity,
+    description: ja ? (en && en.description) || null : c.description,
+    effect: ja ? null : c.effect,
     setName: c.set && c.set.name, setTotal: c.set && c.set.cardCount && c.set.cardCount.official,
     number: c.localId, illustrator: c.illustrator,
   };
 }
 
-// Lowest TCGplayer market price across the card's versions (USD).
-// Falls back to Cardmarket (EUR) when TCGplayer has none.
+// English: lowest TCGplayer market price across versions (USD). Otherwise Cardmarket (EUR).
 function pickPrice(c) {
   const p = c.pricing || {};
   const vals = [];
@@ -225,12 +346,15 @@ function pickPrice(c) {
   }
   if (vals.length) return { value: Math.min(...vals), cur: 'USD' };
   const cm = p.cardmarket;
-  if (cm && (cm.trend || cm.avg) > 0) return { value: cm.trend || cm.avg, cur: 'EUR' };
-  return null;
+  const e = cm && (cm.avg30 || cm.avg || cm.trend);
+  return e > 0 ? { value: e, cur: 'EUR' } : null;
 }
+const usd = p => (!p ? 0 : p.cur === 'EUR' ? p.value * EUR_TO_USD : p.value);
+const money = v => '$' + (v >= 100 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2));
 
-/* ---------------- Reading the card (OCR) ---------------- */
-let workerP = null, ocrProgress = null;
+/* ---------------- Reading cards (OCR) ---------------- */
+const workers = {};
+let ocrProgress = null;
 function loadScript(src) {
   return new Promise((res, rej) => {
     const s = document.createElement('script');
@@ -238,37 +362,37 @@ function loadScript(src) {
     document.head.appendChild(s);
   });
 }
-function getWorker() {
-  if (!workerP) {
-    workerP = (async () => {
+function getWorker(lang) {
+  const key = lang === 'ja' ? 'ja' : 'en';
+  if (!workers[key]) {
+    workers[key] = (async () => {
       if (!window.Tesseract) await loadScript(TESSERACT_URL);
-      return Tesseract.createWorker('eng', 1, { logger: m => ocrProgress && ocrProgress(m) });
+      return Tesseract.createWorker(key === 'ja' ? ['jpn', 'eng'] : 'eng', 1, { logger: m => ocrProgress && ocrProgress(m) });
     })();
-    workerP.catch(() => { workerP = null; });
+    workers[key].catch(() => { delete workers[key]; });
   }
-  return workerP;
+  return workers[key];
 }
 
 function loadImage(file) {
   return new Promise((res, rej) => {
-    const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => res(img);
     img.onerror = () => rej(new Error("That photo couldn't be opened"));
-    img.src = url;
+    img.src = URL.createObjectURL(file);
   });
 }
-function drawScaled(img, max) {
-  const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+function scaled(src, max, sw, sh) {
+  const w0 = sw || src.naturalWidth || src.videoWidth || src.width, h0 = sh || src.naturalHeight || src.videoHeight || src.height;
+  const s = Math.min(1, max / Math.max(w0, h0));
   const c = document.createElement('canvas');
-  c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
-  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  c.width = Math.round(w0 * s); c.height = Math.round(h0 * s);
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
   return c;
 }
-const toJpeg = (img, max) => new Promise(res => drawScaled(img, max).toBlob(res, 'image/jpeg', 0.82));
+const toJpeg = (src, max) => new Promise(res => scaled(src, max).toBlob(res, 'image/jpeg', 0.82));
 
 // Gray + stretch contrast so the text stands out.
-const prepForOCR = img => boostContrast(drawScaled(img, 1600));
 function boostContrast(c) {
   const ctx = c.getContext('2d');
   const d = ctx.getImageData(0, 0, c.width, c.height), px = d.data;
@@ -288,53 +412,68 @@ function boostContrast(c) {
   ctx.putImageData(d, 0, 0);
   return c;
 }
+// A closer look at the bottom of a picture, where the small number is printed.
+function bottomStrip(src, frac = 0.45, maxW = 2400) {
+  const W = src.naturalWidth || src.width, H = src.naturalHeight || src.height;
+  const sy = Math.round(H * (1 - frac)), sh = H - sy, k = Math.min(2.5, maxW / W);
+  const c = document.createElement('canvas');
+  c.width = Math.round(W * k); c.height = Math.round(sh * k);
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(src, 0, sy, W, sh, 0, 0, c.width, c.height);
+  return boostContrast(c);
+}
+
+// Collector number like "4/102" or "025/165": the last one, nearest the bottom.
+function findNumber(text) {
+  const nums = [...String(text).replace(/[oO](?=\d)/g, '0').matchAll(/(\d{1,3})\s*[\/⁄]\s*(\d{2,3})/g)];
+  if (!nums.length) return { number: null, total: null };
+  const m = nums[nums.length - 1];
+  let number = parseInt(m[1], 10);
+  const total = parseInt(m[2], 10);
+  // Secret cards can go a bit past the set size, but "525/165" is really a misread "025/165".
+  if (number > total * 1.7) number %= 100;
+  if (number > total * 1.7) number %= 10;
+  return { number, total };
+}
+// Japanese set code printed at the bottom, like "SV2a" or "S12a".
+function findSetCode(text) {
+  const m = String(text).replace(/\s+/g, ' ').match(/\b(SV|SM|XY|BW|S)\s?(\d{1,2})\s?([a-zA-Z]?)(?![a-zA-Z0-9])/);
+  return m ? m[1].toUpperCase() + m[2] + (m[3] || '').toLowerCase() : null;
+}
 
 const STOP = new Set(['BASIC', 'STAGE', 'HP', 'EVOLVES', 'FROM', 'POKEMON', 'POKÉMON', 'TRAINER', 'ENERGY', 'ITEM',
   'SUPPORTER', 'STADIUM', 'TOOL', 'WEAKNESS', 'RESISTANCE', 'RETREAT', 'ILLUS', 'ABILITY', 'POWER', 'DAMAGE', 'THE',
   'THIS', 'YOUR', 'YOU', 'AND', 'FLIP', 'COIN', 'HEADS', 'TAILS', 'ATTACK', 'TURN', 'OPPONENT', 'ACTIVE', 'BENCH',
   'DISCARD', 'CARD', 'CARDS', 'NINTENDO', 'CREATURES', 'GAME', 'FREAK', 'LENGTH', 'WEIGHT', 'NO', 'LV', 'PUT', 'ONE',
   'EACH', 'ATTACHED', 'DURING', 'IF', 'ITS', 'FOR', 'THAT', 'RULE', 'WHEN', 'MEGA',
-  // type words show up all over a card, so they're rarely the card's name
   'FIRE', 'WATER', 'GRASS', 'LIGHTNING', 'PSYCHIC', 'FIGHTING', 'DARKNESS', 'METAL', 'FAIRY', 'DRAGON', 'COLORLESS']);
+const STOP_JA = ['ポケモン', 'エネルギー', 'トレーナーズ', 'グッズ', 'サポート', 'スタジアム', 'ダメージ', 'ベンチ',
+  'トラッシュ', 'コイン', 'オモテ', 'ウラ', 'タイプ', 'ワザ', 'ルール', 'カード', 'バトル', 'ターン', 'ポケモンズ'];
 
-// Collector number like "4/102" or "025/198": take the last one, nearest the bottom.
-function findNumber(text) {
-  const nums = [...String(text).replace(/[oO](?=\d)/g, '0').matchAll(/(\d{1,3})\s*[\/⁄]\s*(\d{2,3})/g)];
-  if (!nums.length) return { number: null, total: null };
-  const m = nums[nums.length - 1];
-  return { number: parseInt(m[1], 10), total: parseInt(m[2], 10) };
-}
-// A closer look at the bottom part of the full-size photo, where the tiny number is printed.
-function bottomCrop(img) {
-  const W = img.naturalWidth, H = img.naturalHeight;
-  const sy = Math.round(H * 0.55), sh = H - sy, k = Math.min(2.5, 2400 / W);
-  const c = document.createElement('canvas');
-  c.width = Math.round(W * k); c.height = Math.round(sh * k);
-  const ctx = c.getContext('2d');
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(img, 0, sy, W, sh, 0, 0, c.width, c.height);
-  return boostContrast(c);
-}
+// Collapse the spaces Tesseract puts between Japanese characters.
+const joinJa = s => String(s).replace(/([぀-ヿ一-鿿])\s+(?=[぀-ヿ一-鿿])/g, '$1');
 
-function parseCardText(data, height) {
+// Name guesses from one reading, each with a score (bigger text near the top scores higher).
+function nameCandidates(data, height, lang) {
+  const out = new Map();
   const text = data.text || '';
-  const { number, total } = findNumber(text);
-  // Name candidates: capitalized words, scored by text size and how close they are to the top.
-  // Skip the Pokémon named in "Evolves from ___", which isn't this card.
   const notThis = new Set([...text.matchAll(/from\s+([A-Za-zÀ-ÿ'.\-]+)/gi)].map(m => m[1]));
-  const cands = new Map();
   for (const line of data.lines || []) {
     const h = line.bbox.y1 - line.bbox.y0;
     const top = 1 - line.bbox.y0 / height;
-    for (const w of line.text.split(/\s+/)) {
-      const t = w.replace(/[^A-Za-zÀ-ÿ'’.\-]/g, '').replace(/['’]s$/i, '').replace(/^[.'’\-]+|[.'’\-]+$/g, '');
-      if (t.length < 3 || !/^[A-ZÀ-Þ]/.test(t) || STOP.has(t.toUpperCase()) || notThis.has(t)) continue;
-      const score = h * (0.5 + top) * ((line.confidence || 50) / 100 + 0.2);
-      if (!cands.has(t) || cands.get(t) < score) cands.set(t, score);
+    const weight = h * (0.5 + top) * ((line.confidence || 50) / 100 + 0.2);
+    let words;
+    if (lang === 'ja') {
+      words = (toKatakana(joinJa(line.text)).replace(/\s+/g, '').match(/[ァ-ヺー]{2,}/g) || [])
+        .filter(w => !STOP_JA.includes(w));
+    } else {
+      words = line.text.split(/\s+/).map(w => w.replace(/[^A-Za-zÀ-ÿ'’.\-]/g, '').replace(/['’]s$/i, '').replace(/^[.'’\-]+|[.'’\-]+$/g, ''))
+        .filter(t => t.length >= 3 && /^[A-ZÀ-Þ]/.test(t) && !STOP.has(t.toUpperCase()) && !notThis.has(t));
     }
+    for (const w of words) out.set(w, Math.max(out.get(w) || 0, weight));
   }
-  const names = [...cands].sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]);
-  return { number, total, names, text };
+  return out;
 }
 
 const plain = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -344,110 +483,123 @@ function nameScore(name, ocrPlain) {
   for (const w of words) { tot += w.length; if (ocrPlain.includes(w)) hit += w.length; }
   return tot ? hit / tot : 0;
 }
-
-// Which sets have N cards? ("4/102" means set size 102.) Card ids look like "<setId>-<number>".
-let setsByTotal = null;
-async function setsWithTotal(total) {
-  if (!setsByTotal) {
-    const m = new Map();
-    for (const s of await getJSON(`${API}/sets`)) {
-      const t = s.cardCount && s.cardCount.official;
-      if (t) { if (!m.has(t)) m.set(t, new Set()); m.get(t).add(s.id); }
-    }
-    setsByTotal = m;
-  }
-  return setsByTotal.get(total) || new Set();
+function nameScoreJa(name, ocrJa) {
+  const n = toKatakana(name).replace(/[A-Za-z0-9\s☆δ・（）()]+/g, '');
+  if (!n) return 0;
+  if (ocrJa.includes(n)) return 1;
+  let hit = 0;
+  for (const ch of n) if (ocrJa.includes(ch)) hit++;
+  return (hit / n.length) * 0.8;
 }
-const setIdOf = c => c.id.slice(0, c.id.lastIndexOf('-'));
 
-async function findCards(parsed) {
+/* Find matching cards from what was read.
+   Returns { list, strong } where strong means the number matched a real set. */
+async function findCards(parsed, lang) {
   const found = [], seen = new Set();
-  const add = list => { for (const c of list) if (!seen.has(c.id)) { seen.add(c.id); found.push(c); } };
+  let strong = false;
+  const add = list => { for (const c of list) if (c && !seen.has(c.id)) { seen.add(c.id); found.push(c); } };
   const sameNumber = c => parseInt(c.localId, 10) === parsed.number;
-  const ocr = plain(parsed.text).replace(/[^a-z]/g, '');
+  const ocrPlain = plain(parsed.text).replace(/[^a-z]/g, '');
+  const ocrJa = toKatakana(joinJa(parsed.text)).replace(/\s+/g, '');
+  const score = n => (lang === 'ja' ? nameScoreJa(n, ocrJa) : nameScore(n, ocrPlain));
+  const hasNames = parsed.names.length > 0;
 
-  // 0) number + set size: the strongest clue, and it works even when the name is hard to read
-  if (parsed.number != null && parsed.total) {
+  // A) Japanese set code + number, like SV2a + 25: that's the exact card
+  if (lang === 'ja' && parsed.setCode && parsed.number != null) {
+    for (const id of [`${parsed.setCode}-${String(parsed.number).padStart(3, '0')}`, `${parsed.setCode}-${parsed.number}`]) {
+      try { add([await fetchCard(id, 'ja')]); strong = true; break; } catch (e) {}
+    }
+  }
+  // B) number + set size
+  if (!found.length && parsed.number != null && parsed.total) {
     try {
-      const sets = await setsWithTotal(parsed.total);
+      const sets = await setsWithTotal(parsed.total, lang);
       if (sets.size) {
-        const list = (await searchList(`localId=${parsed.number}`))
+        const list = (await searchList(`localId=${parsed.number}`, lang))
           .filter(c => sameNumber(c) && sets.has(setIdOf(c)))
-          .sort((a, b) => nameScore(b.name, ocr) - nameScore(a.name, ocr));
-        add(list.slice(0, 12));
+          .sort((a, b) => score(b.name) - score(a.name));
+        if (list.length) { add(list.slice(0, 12)); strong = !hasNames || score(list[0].name) > 0; }
       }
     } catch (e) {}
   }
-
+  // C) name + number
   if (!found.length && parsed.number != null) {
-    // 1) name + number together
     for (const n of parsed.names.slice(0, 3)) {
-      try { add((await searchList(`name=${encodeURIComponent(n)}&localId=${parsed.number}`)).filter(sameNumber)); } catch (e) {}
-      if (found.length) break;
-    }
-    // 2) number only, then keep the cards whose name shows up in the photo
-    if (!found.length) {
       try {
-        const list = (await searchList(`localId=${parsed.number}`)).filter(sameNumber)
-          .map(c => ({ c, s: nameScore(c.name, ocr) })).filter(x => x.s >= 0.6)
-          .sort((a, b) => b.s - a.s || b.c.name.length - a.c.name.length);
-        add(list.slice(0, 12).map(x => x.c));
+        const l = (await searchList(`name=${enc(n)}&localId=${parsed.number}`, lang)).filter(sameNumber);
+        if (l.length) { add(l); strong = true; break; }
       } catch (e) {}
     }
   }
-  // 3) name only: look up each guess, then keep the cards whose whole name shows up in the photo
+  // D) name only: keep the cards whose whole name shows up in what was read
+  let exact = false;
   if (!found.length) {
     const pool = [];
     for (const n of parsed.names.slice(0, 3)) {
-      try { pool.push(...await searchList(`name=${encodeURIComponent(n)}`)); } catch (e) {}
+      try { pool.push(...await searchList(`name=${enc(n)}`, lang)); } catch (e) {}
     }
-    const scored = pool.map(c => ({ c, s: nameScore(c.name, ocr) }));
+    // Cards from a set of the right size (and with the right number) go first.
+    const sets = parsed.total ? await setsWithTotal(parsed.total, lang).catch(() => new Set()) : new Set();
+    const bonus = c => (sets.has(setIdOf(c)) ? 2 : 0) + (sameNumber(c) ? 1 : 0);
+    const scored = pool.map(c => ({ c, s: score(c.name), b: bonus(c) }));
     const good = scored.filter(x => x.s >= 0.99);
-    add((good.length ? good : scored).sort((a, b) => b.s - a.s).map(x => x.c));
+    exact = good.length > 0;
+    add((good.length ? good : scored).sort((a, b) => b.s - a.s || b.b - a.b).map(x => x.c).slice(0, 36));
   }
-  // Small list? Get set info and put cards from the right-sized set first.
+  // Small list: get set names and put the right-sized set first.
+  let list = found.map(c => ({ id: c.id, name: c.name, image: c.image, lang }));
   if (found.length && found.length <= 12) {
-    const full = await Promise.all(found.map(c => fetchCard(c.id).catch(() => null)));
-    const list = full.filter(Boolean).map(c => ({ id: c.id, name: c.name, image: c.image, setName: c.set && c.set.name,
+    const full = await Promise.all(found.map(c => (c.set ? c : fetchCard(c.id, lang).catch(() => null))));
+    list = full.filter(Boolean).map(c => ({ id: c.id, name: c.name, image: c.image, lang, setName: c.set && c.set.name,
       match: parsed.total && c.set && c.set.cardCount && c.set.cardCount.official === parsed.total }));
     list.sort((a, b) => (b.match ? 1 : 0) - (a.match ? 1 : 0));
-    return list;
   }
-  return found.slice(0, 36);
+  return { list, strong, exact };
 }
 
 /* ---------------- Kid-friendly facts ---------------- */
 const TYPE_EMOJI = { Fire: '🔥', Water: '💧', Grass: '🌿', Lightning: '⚡', Psychic: '🔮', Fighting: '👊',
   Darkness: '🌙', Metal: '⚙️', Fairy: '🧚', Dragon: '🐉', Colorless: '⭐' };
+const TYPE_COLOR = { Fire: '#ff7a3d', Water: '#3da5ff', Grass: '#44c75f', Lightning: '#ffc928', Psychic: '#b45cff',
+  Fighting: '#d9773a', Darkness: '#5b4d86', Metal: '#9aa7b8', Fairy: '#ff8ad8', Dragon: '#6c63ff', Colorless: '#d8cfbf' };
+const typeColor = card => (card && card.types && TYPE_COLOR[card.types[0]]) || '#ffffff';
 
-function money(p) {
-  const sym = p.cur === 'EUR' ? '€' : '$';
-  return sym + (p.value >= 100 ? Math.round(p.value).toLocaleString() : p.value.toFixed(2));
-}
 function rarityFact(r) {
   if (!r || r === 'None') return null;
   const s = r.toLowerCase();
   if (s === 'common') return { ic: '⚫', say: "It's a Common card. Lots of kids have this one." };
   if (s === 'uncommon') return { ic: '🔷', say: "It's Uncommon, so it's a little harder to find." };
   if (s === 'rare') return { ic: '⭐', say: "It's a Rare card. There aren't many in each pack!" };
-  if (/secret|hyper|illustration|ultra|double|ace|shiny|amazing|radiant|crown|legend|prime|vmax|vstar|\bv\b|\bex\b|\bgx\b|star/.test(s))
+  if (/secret|hyper|illustration|ultra|double|ace|shiny|amazing|radiant|crown|legend|prime|vmax|vstar|\bv\b|\bex\b|\bgx\b|star|super|art rare|\bsr\b|\bur\b|\bsar\b|\bar\b|\brrr?\b/.test(s))
     return { ic: '🌟', say: `It's ${r}. That's super rare. A special card!` };
   if (s.includes('holo')) return { ic: '✨', say: `It's ${r}. That means it's rare and shiny!` };
   return { ic: '⭐', say: `Its rarity is ${r}.` };
 }
 function valueFact(p) {
   if (!p) return { ic: '💰', say: "I couldn't find a price for this card." };
-  const v = p.value, m = money(p);
+  const v = usd(p), m = money(v);
   if (v < 0.5) return { ic: '💰', say: "It's worth a few cents. But it's still awesome!" };
   if (v < 5) return { ic: '💰', say: `It's worth about ${m}.` };
   if (v < 25) return { ic: '💰', say: `It's worth about ${m}. Nice one!` };
   if (v < 100) return { ic: '🤩', say: `It's worth about ${m}. Wow! Keep it safe!` };
   return { ic: '🏆', say: `It's worth about ${m}! That's a treasure! Ask a grown-up to put it in a card sleeve.` };
 }
-function firstSentence(t) { const m = String(t || '').match(/^.*?[.!?](\s|$)/); return (m ? m[0] : String(t || '')).trim(); }
+function dateFact(iso) {
+  if (!iso) return null;
+  const d = new Date(String(iso).slice(0, 10) + 'T12:00:00');
+  if (isNaN(d)) return null;
+  const nice = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  const yrs = Math.floor((Date.now() - d) / (365.25 * 864e5));
+  let tail = yrs < 1 ? "It's brand new!" : yrs === 1 ? "That's 1 year ago!" : `That's ${yrs} years ago!`;
+  if (yrs >= 20) tail += ' Super old!';
+  return { ic: '📅', say: `This card came out on ${nice}. ${tail}` };
+}
+const firstSentence = t => { const m = String(t || '').match(/^.*?[.!?](\s|$)/); return (m ? m[0] : String(t || '')).trim(); };
 
+// Each fact has "say" (read out loud) and sometimes "show" (what's on screen, may include Japanese).
 function kidFacts(card, price) {
-  const f = [], name = card.name;
+  const f = [], name = card.name, ja = card.lang === 'ja';
+  if (ja) f.push({ ic: '🇯🇵', say: 'This card is from Japan!', show: `This card is from Japan! Its Japanese name is ${card.nameJa}.` });
   if (card.category === 'Pokemon') {
     if (card.types.length) f.push({ ic: TYPE_EMOJI[card.types[0]] || '⭐', say: `${name} is a ${card.types.join(' and ')} type Pokémon.` });
     if (card.hp) f.push({ ic: '❤️', say: `It has ${card.hp} HP. That's how much damage it can take before it gets knocked out.` });
@@ -455,13 +607,16 @@ function kidFacts(card, price) {
     else if (card.stage === 'Basic') f.push({ ic: '🐣', say: "It's a Basic Pokémon, so you can play it right away!" });
     const hits = card.attacks.map(a => ({ a, d: parseInt(String(a.damage || '').replace(/\D/g, ''), 10) || 0 }));
     const best = hits.sort((x, y) => y.d - x.d)[0];
-    if (best && best.d) f.push({ ic: '💥', say: `Its strongest attack is ${best.a.name}. It does ${best.d} damage!` });
+    if (best && ja) {
+      const say = best.d ? `Its strongest attack does ${best.d} damage!` : 'It knows a cool move!';
+      f.push({ ic: '💥', say, show: `${say} (${best.a.name})` });
+    } else if (best && best.d) f.push({ ic: '💥', say: `Its strongest attack is ${best.a.name}. It does ${best.d} damage!` });
     else if (best) f.push({ ic: '💥', say: `Its move is called ${best.a.name}.` });
-    if (card.abilities.length) f.push({ ic: '🪄', say: `It has a special power called ${card.abilities[0].name}.` });
-    if (card.weaknesses.length) {
-      const w = card.weaknesses[0].type;
-      f.push({ ic: '⚠️', say: `Watch out! It's weak to ${w} ${TYPE_EMOJI[w] ? 'Pokémon' : ''}.`.replace(/\s+\./, '.') });
+    if (card.abilities.length) {
+      if (ja) f.push({ ic: '🪄', say: 'It has a special power!', show: `It has a special power! (${card.abilities[0].name})` });
+      else f.push({ ic: '🪄', say: `It has a special power called ${card.abilities[0].name}.` });
     }
+    if (card.weaknesses.length) f.push({ ic: '⚠️', say: `Watch out! It's weak to ${card.weaknesses[0].type} Pokémon.` });
     if (card.description) f.push({ ic: '📖', say: `The Pokédex says: ${card.description}` });
   } else if (card.category === 'Trainer') {
     f.push({ ic: '🧢', say: 'This is a Trainer card. Trainer cards help your Pokémon during a game.' });
@@ -469,13 +624,61 @@ function kidFacts(card, price) {
   } else if (card.category === 'Energy') {
     f.push({ ic: '🔋', say: 'This is an Energy card. Pokémon need Energy to use their attacks!' });
   }
+  const d = dateFact(card.releaseDate); if (d) f.push(d);
   const r = rarityFact(card.rarity); if (r) f.push(r);
   f.push(valueFact(price));
   return f;
 }
 
+/* ---------------- Reading out loud ---------------- */
+// iPhone notes: speech must start straight from a tap, short pieces are more reliable,
+// and cancel() right before speak() can make Safari drop the speech, so we don't do that.
+let voice = null, speakingNow = false, utterances = [];
+function pickVoice() {
+  if (!('speechSynthesis' in window)) return;
+  const vs = speechSynthesis.getVoices();
+  voice = vs.find(v => /^en[-_]US/i.test(v.lang) && /Samantha|Ava|Allison|Susan|Karen|Google US/i.test(v.name))
+       || vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+}
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.addEventListener('voiceschanged', pickVoice); }
+
+function stopSpeaking() {
+  if ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
+  speakingNow = false; utterances = [];
+  const b = $('#readBtn'); if (b) { b.classList.remove('speaking'); b.textContent = '🔊 Read It to Me'; }
+}
+function speak(text) {
+  if (!('speechSynthesis' in window)) return toast("Reading out loud isn't available here 😢");
+  if (speakingNow) return stopSpeaking();
+  const synth = speechSynthesis;
+  const parts = String(text).match(/[^.!?]+[.!?]*/g) || [text];
+  let started = false;
+  speakingNow = true;
+  utterances = parts.map((p, i) => {
+    const u = new SpeechSynthesisUtterance(p.trim());
+    if (voice) u.voice = voice;
+    u.lang = voice ? voice.lang : 'en-US';
+    u.rate = 0.95; u.pitch = 1.1; u.volume = 1;
+    u.onstart = () => { started = true; };
+    if (i === parts.length - 1) u.onend = () => stopSpeaking();
+    u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') stopSpeaking(); };
+    return u;
+  });
+  utterances.forEach(u => synth.speak(u));
+  if (synth.paused) synth.resume();
+  const b = $('#readBtn'); if (b) { b.classList.add('speaking'); b.textContent = '⏹️ Stop Reading'; }
+  setTimeout(() => {
+    if (speakingNow && !started && !synth.speaking) {
+      stopSpeaking();
+      toast('🔇 No sound? Turn off silent mode and turn the volume up!');
+    }
+  }, 2500);
+}
+
 /* ---------------- Little helpers ---------------- */
 function show(id) {
+  stopSpeaking();
+  if (id !== 'scan') stopLive();
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
   window.scrollTo(0, 0);
   if (id === 'home') renderHome();
@@ -483,11 +686,11 @@ function show(id) {
 let toastT;
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600);
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3200);
 }
 function confetti() {
-  const bits = ['⭐', '✨', '🎉', '⚡', '🔥', '💧', '🌿', '🌟'];
-  for (let i = 0; i < 28; i++) {
+  const bits = ['⭐', '✨', '🎉', '⚡', '🔥', '💧', '🌿', '🌟', '💖'];
+  for (let i = 0; i < 30; i++) {
     const s = document.createElement('span');
     s.className = 'confetti'; s.textContent = bits[i % bits.length];
     s.style.left = Math.random() * 100 + 'vw';
@@ -497,16 +700,10 @@ function confetti() {
     setTimeout(() => s.remove(), 3600);
   }
 }
-function speak(text) {
-  if (!('speechSynthesis' in window)) return toast('Reading out loud is not available here');
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.rate = 0.9; u.pitch = 1.1; u.lang = 'en-US';
-  speechSynthesis.speak(u);
-}
 let objectURLs = [];
 const photoURL = blob => { const u = URL.createObjectURL(blob); objectURLs.push(u); return u; };
 const dateStr = t => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+const placeholder = (name, cls = 'ph') => `<div class="${cls}"><b>🃏</b>${esc(name)}</div>`;
 
 /* ---------------- HOME ---------------- */
 let sortMode = 'new';
@@ -514,22 +711,24 @@ async function renderHome() {
   objectURLs.forEach(URL.revokeObjectURL); objectURLs = [];
   const all = await DB.all();
   const count = all.reduce((n, r) => n + r.count, 0);
-  const usd = all.reduce((n, r) => n + (r.price && r.price.cur === 'USD' ? r.price.value * r.count : 0), 0);
+  const total = all.reduce((n, r) => n + usd(r.price) * r.count, 0);
   $('#statCount').textContent = `🃏 ${count} card${count === 1 ? '' : 's'}`;
-  $('#statValue').textContent = `💰 about ${money({ value: usd, cur: 'USD' })}`;
-  const val = r => (r.price ? r.price.value : 0);
-  all.sort(sortMode === 'value' ? (a, b) => val(b) - val(a)
+  $('#statValue').textContent = `💰 about ${money(total)}`;
+  const date = r => r.card.releaseDate || '9999';
+  all.sort(sortMode === 'value' ? (a, b) => usd(b.price) - usd(a.price)
     : sortMode === 'name' ? (a, b) => a.card.name.localeCompare(b.card.name)
+    : sortMode === 'old' ? (a, b) => date(a).localeCompare(date(b))
     : (a, b) => b.addedAt - a.addedAt);
   $('#empty').hidden = all.length > 0;
   $('#sorts').hidden = all.length < 2;
   $('#grid').innerHTML = all.map(r => {
     const src = r.card.thumb || (r.photo ? photoURL(r.photo) : '');
-    return `<button class="tile" data-id="${esc(r.id)}">
+    return `<button class="tile" data-id="${esc(r.id)}" style="--tc:${typeColor(r.card)}">
       ${r.count > 1 ? `<span class="badge">×${r.count}</span>` : ''}
-      <img loading="lazy" src="${esc(src)}" alt="${esc(r.card.name)}">
+      ${r.lang === 'ja' ? '<span class="flag">🇯🇵</span>' : ''}
+      ${src ? `<img loading="lazy" src="${esc(src)}" alt="${esc(r.card.name)}">` : placeholder(r.card.nameJa || r.card.name)}
       <div class="nm">${esc(r.card.name)}</div>
-      <div class="sub">${r.price ? esc(money(r.price)) : '&nbsp;'}</div>
+      <div class="sub">${r.price ? esc(money(usd(r.price))) : '&nbsp;'}</div>
     </button>`;
   }).join('');
 }
@@ -540,26 +739,170 @@ $('#sorts').addEventListener('click', e => {
   document.querySelectorAll('#sorts .chip').forEach(c => c.classList.toggle('on', c === b));
   renderHome();
 });
-document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
-  pendingPhoto = null; show(b.dataset.go);
-}));
-$('#addBtn').addEventListener('click', () => { pendingPhoto = null; renderScanStart(); show('scan'); });
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { pendingPhoto = null; show(b.dataset.go); }));
+$('#addBtn').addEventListener('click', () => { pendingPhoto = null; show('scan'); renderLive(); });
 $('#grownBtn').addEventListener('click', () => show('grown'));
 
-/* ---------------- SCAN ---------------- */
-let pendingPhoto = null;
+/* ---------------- SCAN: live camera ---------------- */
+let pendingPhoto = null, live = null;
 const scanBody = () => $('#scanBody');
+const TIPS = ['Hold your card inside the box 📦', 'Hold still… 🐢', 'Move a little closer 🔍',
+  "Tilt it so there's no shiny glare ✨", 'More light helps! 💡', 'Keep the name and number in the box 👀'];
 
-function renderScanStart() {
+function langToggleHTML() {
+  return `<div class="lang" id="langPick">
+    <button class="langbtn ${cardLang === 'en' ? 'on' : ''}" data-lang="en">🇺🇸 English card</button>
+    <button class="langbtn ${cardLang === 'ja' ? 'on' : ''}" data-lang="ja">🇯🇵 Japanese card</button>
+  </div>`;
+}
+function wireLangToggle(after) {
+  $('#langPick').addEventListener('click', e => {
+    const b = e.target.closest('.langbtn'); if (!b || b.dataset.lang === cardLang) return;
+    setLang(b.dataset.lang); after();
+  });
+}
+
+function renderLive() {
+  stopLive();
   scanBody().innerHTML = `
-    <h2 class="title-white">📸 Add a Card</h2>
+    <h2 class="title-white fun-title">📸 Show me your card!</h2>
+    ${langToggleHTML()}
+    <div class="viewfinder" id="vf">
+      <video id="vid" playsinline muted autoplay></video>
+      <div class="guide" id="guide"><i></i><i></i><i></i><i></i></div>
+      <div class="scanline"></div>
+    </div>
+    <div class="status" id="liveMsg">Starting the camera… 🎥</div>
+    <div class="row2">
+      <button class="big white small" id="snapBtn">📷 Take a Picture</button>
+      <button class="big white small" id="typeBtn">⌨️ Type the Name</button>
+    </div>`;
+  wireLangToggle(renderLive);
+  $('#snapBtn').onclick = () => { stopLive(); $('#camIn').click(); };
+  $('#typeBtn').onclick = () => { stopLive(); renderTypeName(); };
+  startLive();
+}
+
+function stopLive() {
+  if (!live) return;
+  live.stop = true;
+  if (live.stream) live.stream.getTracks().forEach(t => t.stop());
+  live = null;
+}
+
+// The part of the camera picture inside the card-shaped box (plus a little extra).
+function guideCrop(video, box, guide) {
+  const vw = video.videoWidth, vh = video.videoHeight;
+  const br = box.getBoundingClientRect(), gr = guide.getBoundingClientRect();
+  const sc = Math.max(br.width / vw, br.height / vh);
+  const ox = (br.width - vw * sc) / 2, oy = (br.height - vh * sc) / 2;
+  const pad = 0.06;
+  let gx = gr.left - br.left - gr.width * pad, gy = gr.top - br.top - gr.height * pad;
+  let gw = gr.width * (1 + 2 * pad), gh = gr.height * (1 + 2 * pad);
+  let sx = Math.max(0, (gx - ox) / sc), sy = Math.max(0, (gy - oy) / sc);
+  let sw = Math.min(vw - sx, gw / sc), sh = Math.min(vh - sy, gh / sc);
+  const c = document.createElement('canvas');
+  c.width = Math.round(sw); c.height = Math.round(sh);
+  c.getContext('2d').drawImage(video, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  return c;
+}
+
+// Keep what each look at the card found, so clues add up over several tries.
+function newEvidence() { return { nums: new Map(), sets: new Map(), names: new Map(), texts: [] }; }
+function absorb(ev, data, height, lang, fullCard) {
+  const text = data.text || '';
+  const n = findNumber(text);
+  if (n.number != null) { const k = n.number + '/' + n.total; ev.nums.set(k, (ev.nums.get(k) || 0) + 1); }
+  if (lang === 'ja') { const sc = findSetCode(text); if (sc) ev.sets.set(sc, (ev.sets.get(sc) || 0) + 1); }
+  if (fullCard) {
+    for (const [w, s] of nameCandidates(data, height, lang)) ev.names.set(w, (ev.names.get(w) || 0) + s);
+    ev.texts.push(text); if (ev.texts.length > 4) ev.texts.shift();
+  }
+}
+function bestGuess(ev) {
+  const top = m => [...m].sort((a, b) => b[1] - a[1])[0];
+  const nk = top(ev.nums), sk = top(ev.sets);
+  const [number, total] = nk ? nk[0].split('/').map(x => parseInt(x, 10)) : [null, null];
+  return { number, total, setCode: sk ? sk[0] : null,
+    names: [...ev.names].sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]),
+    text: ev.texts.join('\n') };
+}
+
+async function startLive() {
+  stopLive();
+  const me = { stop: false, stream: null, lang: cardLang, ev: newEvidence(), lastKey: '', lastRes: null, topName: '', topStreak: 0, tries: 0 };
+  live = me;
+  const msg = t => { const m = $('#liveMsg'); if (m && !me.stop) m.textContent = t; };
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    return renderPhotoStart("This browser can't use the live camera here, so let's take a picture instead.");
+  }
+  try {
+    me.stream = await navigator.mediaDevices.getUserMedia({ audio: false,
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } } });
+  } catch (e) {
+    if (!me.stop) renderPhotoStart("I couldn't use the camera. A grown-up can allow it in Settings, or take a picture instead.");
+    return;
+  }
+  if (me.stop) { me.stream.getTracks().forEach(t => t.stop()); return; }
+  const video = $('#vid');
+  video.srcObject = me.stream;
+  try { await video.play(); } catch (e) {}
+
+  msg(workers[me.lang] ? 'Hold your card inside the box 📦' : 'Getting my magnifying glass ready… 🔍');
+  let worker;
+  try { worker = await getWorker(me.lang); } catch (e) { msg("I couldn't load the card reader. Are we on Wi-Fi? 📡"); return; }
+
+  while (!me.stop) {
+    await sleep(250); // a short breather between looks (saves battery)
+    if (!me.stream.active) { if (!me.stop) renderPhotoStart('The camera stopped. Tap Back and try again, or take a picture.'); return; }
+    if (document.hidden || video.videoWidth < 200) { await sleep(400); continue; }
+    me.tries++;
+    if (me.tries % 3 === 1) msg(TIPS[Math.floor(me.tries / 3) % TIPS.length]);
+    const crop = guideCrop(video, $('#vf'), $('#guide'));
+    const lookAtBottom = me.tries % 2 === 0; // take turns: whole card, then a close look at the number
+    const canvas = lookAtBottom ? bottomStrip(crop, 0.28, 2000) : boostContrast(scaled(crop, 1400));
+    let data;
+    try { ({ data } = await worker.recognize(canvas)); } catch (e) { await sleep(300); continue; }
+    if (me.stop) return;
+    absorb(me.ev, data, canvas.height, me.lang, !lookAtBottom);
+    const guess = bestGuess(me.ev);
+    window.__live = { tries: me.tries, guess };
+
+    const top = guess.names[0] || '';
+    me.topStreak = top && top === me.topName ? me.topStreak + 1 : 1;
+    me.topName = top;
+
+    const key = [guess.number, guess.total, guess.setCode, guess.names.slice(0, 2).join(',')].join('|');
+    if (key !== me.lastKey && (guess.number != null || guess.names.length)) {
+      me.lastKey = key;
+      msg('Ooh, I see something… 👀');
+      try { me.lastRes = await findCards(guess, me.lang); } catch (e) { me.lastRes = null; }
+      if (me.stop) return;
+    }
+    const res = me.lastRes;
+    if (res && res.list.length && (res.strong || (res.exact && me.topStreak >= 2))) {
+      pendingPhoto = await new Promise(r => scaled(crop, 900).toBlob(r, 'image/jpeg', 0.82));
+      stopLive();
+      renderResults(res.list);
+      return;
+    }
+  }
+}
+
+/* ---------------- SCAN: photo (fallback) ---------------- */
+function renderPhotoStart(why) {
+  stopLive();
+  scanBody().innerHTML = `
+    <h2 class="title-white fun-title">📸 Add a Card</h2>
+    ${langToggleHTML()}
     <div class="panel">
-      <p>Put your card flat on a table with lots of light. Get close so the <b>card fills the picture</b>, and make sure the <b>name at the top</b> and the <b>number at the bottom</b> are easy to see.</p>
+      ${why ? `<p>${esc(why)}</p>` : ''}
+      <p>Put your card on a table with lots of light. Get close so the <b>card fills the picture</b>.</p>
       <button class="big yellow" id="takeBtn">📷 Take a Picture</button>
       <button class="big white small" id="pickBtn">🖼️ Pick a Photo</button>
       <button class="big white small" id="typeBtn">⌨️ Type the Name</button>
     </div>`;
+  wireLangToggle(() => renderPhotoStart(why));
   $('#takeBtn').onclick = () => $('#camIn').click();
   $('#pickBtn').onclick = () => $('#picIn').click();
   $('#typeBtn').onclick = () => renderTypeName();
@@ -580,80 +923,10 @@ function setReading(msg, frac) {
   if (b && frac != null) b.style.width = Math.max(5, Math.min(100, frac * 100)) + '%';
 }
 
-function tilesHTML(list) {
-  return `<div class="grid">${list.map(c => `
-    <button class="tile pick" data-id="${esc(c.id)}">
-      <img loading="lazy" src="${esc(thumbOf(c))}" alt="${esc(c.name)}">
-      <div class="nm">${esc(c.name)}</div>
-      ${c.setName ? `<div class="sub">${esc(c.setName)}</div>` : ''}
-    </button>`).join('')}</div>`;
-}
-function wirePicks(root) {
-  root.querySelectorAll('.pick').forEach(b => b.onclick = () => addCard(b.dataset.id));
-}
-
-function renderResults(list, url) {
-  scanBody().innerHTML = `
-    <h2 class="title-white">Is this your card? Tap it! 👇</h2>
-    ${tilesHTML(list)}
-    <div style="height:18px"></div>
-    <div class="row2">
-      <button class="big white small" id="againBtn">📷 Try Again</button>
-      <button class="big white small" id="typeBtn">⌨️ Type the Name</button>
-    </div>`;
-  wirePicks(scanBody());
-  $('#againBtn').onclick = () => $('#camIn').click();
-  $('#typeBtn').onclick = () => renderTypeName();
-}
-
-function renderNotFound(url, why) {
-  scanBody().innerHTML = `
-    <div class="panel center">
-      ${url ? `<img class="photo-prev" src="${esc(url)}" alt="Your photo">` : ''}
-      <div style="font-size:60px">🤔</div>
-      <p><b>Hmm, I couldn't tell which card that is.</b></p>
-      <p>${esc(why || 'Try a closer picture with lots of light, or type the name.')}</p>
-      <button class="big yellow" id="againBtn">📷 Try Again</button>
-      <button class="big white small" id="typeBtn">⌨️ Type the Name</button>
-    </div>`;
-  $('#againBtn').onclick = () => $('#camIn').click();
-  $('#typeBtn').onclick = () => renderTypeName();
-}
-
-function renderTypeName() {
-  scanBody().innerHTML = `
-    <h2 class="title-white">⌨️ Type the Name</h2>
-    <form class="panel" id="nameForm">
-      <input class="search" id="nameIn" placeholder="Like Pikachu" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
-      <button class="big yellow small" type="submit">🔍 Find It</button>
-    </form>
-    <div id="nameResults"></div>`;
-  const input = $('#nameIn');
-  input.focus();
-  $('#nameForm').onsubmit = async e => {
-    e.preventDefault();
-    const q = input.value.trim();
-    if (!q) return;
-    input.blur();
-    const out = $('#nameResults');
-    out.innerHTML = '<div class="empty">🔍 Looking…</div>';
-    try {
-      const pq = plain(q);
-      const list = (await searchList(`name=${encodeURIComponent(q)}`))
-        .sort((a, b) => (plain(b.name) === pq) - (plain(a.name) === pq)).slice(0, 60);
-      out.innerHTML = list.length
-        ? `<h2 class="title-white">Which one is yours? 👇</h2>${tilesHTML(list)}`
-        : `<div class="empty">No cards called "${esc(q)}". Check the spelling?</div>`;
-      wirePicks(out);
-    } catch (err) {
-      out.innerHTML = `<div class="empty">📡 Couldn't reach the card database. Are we on Wi-Fi?</div>`;
-    }
-  };
-}
-
 async function handlePhoto(file) {
   if (!file) return;
   show('scan');
+  const lang = cardLang;
   let url = '';
   try {
     const img = await loadImage(file);
@@ -664,24 +937,25 @@ async function handlePhoto(file) {
       if (m.status === 'recognizing text') setReading('Reading the words on your card…', 0.35 + m.progress * 0.5);
       else if (/loading|initializ/.test(m.status)) setReading('Getting my magnifying glass ready…', 0.05 + (m.progress || 0) * 0.3);
     };
-    const worker = await getWorker();
-    const canvas = prepForOCR(img);
-    const { data } = await worker.recognize(canvas);
-    const parsed = parseCardText(data, canvas.height);
-    if (parsed.number == null) {
+    const worker = await getWorker(lang);
+    const ev = newEvidence();
+    const canvas = boostContrast(scaled(img, 1600));
+    absorb(ev, (await worker.recognize(canvas)).data, canvas.height, lang, true);
+    let guess = bestGuess(ev);
+    if (guess.number == null || (lang === 'ja' && !guess.setCode)) {
       setReading('Looking for the card number…', 0.85);
-      const more = await worker.recognize(bottomCrop(img));
-      Object.assign(parsed, findNumber(more.data.text || ''));
-      parsed.text += '\n' + (more.data.text || '');
+      const strip = bottomStrip(img);
+      absorb(ev, (await worker.recognize(strip)).data, strip.height, lang, false);
+      guess = bestGuess(ev);
     }
-    window.__lastParsed = parsed; // handy for debugging
+    window.__lastParsed = guess;
     setReading('Finding your card…', 0.9);
-    const list = await findCards(parsed);
-    list.length ? renderResults(list, url) : renderNotFound(url);
+    const res = await findCards(guess, lang);
+    res.list.length ? renderResults(res.list, url) : renderNotFound(url);
   } catch (err) {
     console.error(err);
     const offline = !navigator.onLine || /fetch|network|load/i.test(err.message);
-    renderNotFound(url, offline ? "I need the internet to look up cards. Are we on Wi-Fi?" : err.message);
+    renderNotFound(url, offline ? 'I need the internet to look up cards. Are we on Wi-Fi?' : err.message);
   } finally {
     ocrProgress = null;
   }
@@ -690,25 +964,128 @@ window.__scanBlob = handlePhoto; // lets us test with a picture file
 $('#camIn').addEventListener('change', e => { handlePhoto(e.target.files[0]); e.target.value = ''; });
 $('#picIn').addEventListener('change', e => { handlePhoto(e.target.files[0]); e.target.value = ''; });
 
-async function addCard(id) {
+/* ---------------- SCAN: results and typing ---------------- */
+function tilesHTML(list) {
+  return `<div class="grid">${list.map(c => `
+    <button class="tile pick" data-id="${esc(c.id)}" data-lang="${esc(c.lang || 'en')}">
+      ${c.lang === 'ja' ? '<span class="flag">🇯🇵</span>' : ''}
+      ${c.image ? `<img loading="lazy" src="${esc(thumbOf(c))}" alt="${esc(c.name)}">` : placeholder(c.name)}
+      <div class="nm">${esc(c.name)}</div>
+      <div class="sub">${esc(c.setName || setIdOf(c) + ' #' + (c.id.split('-').pop()))}</div>
+    </button>`).join('')}</div>`;
+}
+function wirePicks(root) {
+  root.querySelectorAll('.pick').forEach(b => b.onclick = () => addCard(b.dataset.id, b.dataset.lang));
+}
+
+function renderResults(list) {
+  scanBody().innerHTML = `
+    <h2 class="title-white fun-title">Is this your card? Tap it! 👇</h2>
+    ${tilesHTML(list)}
+    <div style="height:20px"></div>
+    <div class="row2">
+      <button class="big yellow small" id="againBtn">🔄 Scan Again</button>
+      <button class="big white small" id="typeBtn">⌨️ Type the Name</button>
+    </div>`;
+  wirePicks(scanBody());
+  $('#againBtn').onclick = () => { pendingPhoto = null; renderLive(); };
+  $('#typeBtn').onclick = () => renderTypeName();
+}
+
+function renderNotFound(url, why) {
+  scanBody().innerHTML = `
+    <div class="panel center">
+      ${url ? `<img class="photo-prev" src="${esc(url)}" alt="Your photo">` : ''}
+      <div style="font-size:60px">🤔</div>
+      <p><b>Hmm, I couldn't tell which card that is.</b></p>
+      <p>${esc(why || 'Try again with lots of light, or type the name.')}</p>
+      <button class="big yellow" id="againBtn">🔄 Scan Again</button>
+      <button class="big white small" id="typeBtn">⌨️ Type the Name</button>
+    </div>`;
+  $('#againBtn').onclick = () => { pendingPhoto = null; renderLive(); };
+  $('#typeBtn').onclick = () => renderTypeName();
+}
+
+// Typed English name while "Japanese card" is picked: find the Pokémon, then its Japanese cards.
+async function japaneseByEnglishName(q) {
+  const en = await searchList(`name=${enc(q)}`, 'en');
+  if (!en.length) return [];
+  const pq = plain(q);
+  const pick = en.find(c => plain(c.name) === pq) || en[0];
+  const d = await fetchCard(pick.id, 'en');
+  const dex = d.dexId && d.dexId[0];
+  return dex ? searchList(`dexId=eq:${dex}`, 'ja') : [];
+}
+
+function renderTypeName() {
+  scanBody().innerHTML = `
+    <h2 class="title-white fun-title">⌨️ Type the Name</h2>
+    ${langToggleHTML()}
+    <form class="panel" id="nameForm">
+      <input class="search" id="nameIn" placeholder="${cardLang === 'ja' ? 'Pikachu or ピカチュウ' : 'Like Pikachu'}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+      <button class="big yellow small" type="submit">🔍 Find It</button>
+    </form>
+    <div id="nameResults"></div>`;
+  wireLangToggle(renderTypeName);
+  const input = $('#nameIn');
+  input.focus();
+  $('#nameForm').onsubmit = async e => {
+    e.preventDefault();
+    const q = input.value.trim();
+    if (!q) return;
+    input.blur();
+    const out = $('#nameResults');
+    out.innerHTML = '<div class="empty">🔍 Looking…</div>';
+    try {
+      let list, lang;
+      if (hasJapanese(q)) {
+        lang = 'ja';
+        const k = toKatakana(q);
+        const a = await searchList(`name=${enc(k)}`, 'ja');
+        const b = k !== q ? await searchList(`name=${enc(q)}`, 'ja').catch(() => []) : [];
+        const seen = new Set(); list = [...a, ...b].filter(c => !seen.has(c.id) && seen.add(c.id));
+      } else if (cardLang === 'ja') {
+        lang = 'ja'; list = await japaneseByEnglishName(q);
+      } else {
+        lang = 'en';
+        const pq = plain(q);
+        list = (await searchList(`name=${enc(q)}`, 'en')).sort((a, b) => (plain(b.name) === pq) - (plain(a.name) === pq));
+      }
+      list = list.slice(0, 60).map(c => ({ ...c, lang }));
+      out.innerHTML = list.length
+        ? `<h2 class="title-white fun-title">Which one is yours? 👇</h2>${tilesHTML(list)}`
+        : `<div class="empty">No cards called "${esc(q)}". Check the spelling?</div>`;
+      wirePicks(out);
+    } catch (err) {
+      out.innerHTML = `<div class="empty">📡 Couldn't reach the card database. Are we on Wi-Fi?</div>`;
+    }
+  };
+}
+
+async function addCard(id, lang = 'en') {
   scanBody().innerHTML = '<div class="empty"><div class="wiggle">⭐</div><br>Adding your card…</div>';
   try {
-    const raw = await fetchCard(id);
-    const existing = await DB.get(id);
+    const raw = await fetchCard(id, lang);
+    const key = recId(id, lang);
+    const existing = await DB.get(key);
     let rec;
     if (existing) {
       rec = existing; rec.count += 1;
       if (!rec.photo && pendingPhoto) rec.photo = pendingPhoto;
     } else {
-      rec = { id, card: normalize(raw), price: pickPrice(raw), priceAt: Date.now(),
+      const en = lang === 'ja' ? await englishInfo(raw).catch(() => null) : null;
+      const card = normalize(raw, lang, en);
+      card.releaseDate = await releaseDateOf(raw, lang);
+      rec = { id: key, cardId: id, lang, card, price: pickPrice(raw), priceAt: Date.now(),
               count: 1, addedAt: Date.now(), photo: pendingPhoto || null };
     }
     await DB.put(rec);
     pendingPhoto = null;
     confetti();
     toast(existing ? `Another ${rec.card.name}! Now you have ${rec.count}! 🎉` : `You got ${rec.card.name}! 🎉`);
-    showDetail(id);
+    showDetail(key);
   } catch (err) {
+    console.error(err);
     renderNotFound('', "I couldn't get that card from the database. Are we on Wi-Fi?");
   }
 }
@@ -717,19 +1094,25 @@ async function addCard(id) {
 async function showDetail(id) {
   const rec = await DB.get(id);
   if (!rec) return show('home');
-  const c = rec.card;
+  const c = rec.card, lang = rec.lang || 'en';
+  // Cards saved before dates were added: look the date up once.
+  if (c.releaseDate === undefined) {
+    try { c.releaseDate = await releaseDateOf(await fetchCard(rec.cardId || rec.id, lang), lang); await DB.put(rec); } catch (e) {}
+  }
   const facts = kidFacts(c, rec.price);
   const speech = [`This is ${c.name}!`, ...facts.map(f => f.say)].join(' ');
   const mine = rec.photo ? URL.createObjectURL(rec.photo) : null;
-  const official = c.image || mine || '';
+  const official = c.image || mine;
   $('#detailBody').innerHTML = `
-    <div class="detail-wrap">
+    <div class="detail-wrap" style="--tc:${typeColor(c)}">
       <div>
-        <img class="detail-img" id="dImg" src="${esc(official)}" alt="${esc(c.name)}">
+        ${official ? `<img class="detail-img" id="dImg" src="${esc(official)}" alt="${esc(c.name)}">` : placeholder(c.nameJa || c.name, 'detail-img ph')}
         ${mine && c.image ? `<button class="big white small" id="flipBtn">🖼️ See My Photo</button>` : ''}
       </div>
       <div>
-        <h2 class="detail-name">${esc(c.name)}</h2>
+        <h2 class="detail-name fun-title">${esc(c.name)}</h2>
+        ${c.nameJa ? `<p class="detail-ja">🇯🇵 ${esc(c.nameJa)}</p>` : ''}
+        <div style="height:16px"></div>
         <button class="big yellow" id="readBtn">🔊 Read It to Me</button>
         <div class="panel count-row">
           <button class="round" id="minusBtn" aria-label="One less">−</button>
@@ -737,7 +1120,7 @@ async function showDetail(id) {
           <button class="round" id="plusBtn" aria-label="One more">+</button>
         </div>
         <div class="panel"><ul class="facts">
-          ${facts.map(f => `<li><span class="ic">${f.ic}</span><span>${esc(f.say)}</span></li>`).join('')}
+          ${facts.map(f => `<li><span class="ic">${f.ic}</span><span>${esc(f.show || f.say)}</span></li>`).join('')}
         </ul></div>
         <div class="panel fine">
           ${c.setName ? `From the <b>${esc(c.setName)}</b> set · #${esc(c.number)}${c.setTotal ? '/' + esc(c.setTotal) : ''}<br>` : ''}
@@ -768,7 +1151,8 @@ async function showDetail(id) {
   };
   $('#priceBtn').onclick = async () => {
     try {
-      const raw = await fetchCard(id);
+      memo.delete(`${api(lang)}/cards/${enc(rec.cardId || rec.id)}`);
+      const raw = await fetchCard(rec.cardId || rec.id, lang);
       rec.price = pickPrice(raw); rec.priceAt = Date.now();
       await DB.put(rec); toast('Price updated! 💰'); showDetail(id);
     } catch (e) { toast("Couldn't check the price right now"); }
@@ -785,7 +1169,7 @@ $('#backupBtn').addEventListener('click', async () => {
   const all = await DB.all();
   const cards = await Promise.all(all.map(async r => ({ ...r, photo: r.photo ? await blobToDataURL(r.photo) : null })));
   const name = `my-cards-${new Date().toISOString().slice(0, 10)}.json`;
-  const file = new File([JSON.stringify({ app: 'card-keeper', version: 1, cards })], name, { type: 'application/json' });
+  const file = new File([JSON.stringify({ app: 'card-keeper', version: 2, cards })], name, { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], title: 'Card Keeper backup' }); return; } catch (e) { if (e.name === 'AbortError') return; }
   }
@@ -812,6 +1196,7 @@ $('#restoreIn').addEventListener('change', async e => {
 });
 
 /* ---------------- Start ---------------- */
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopSpeaking(); });
 if ('serviceWorker' in navigator && window.isSecureContext && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }

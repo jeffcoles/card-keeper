@@ -1,9 +1,10 @@
 // Lets Card Keeper open without internet once it's hosted on https.
 // The app itself: network first, saved copy when offline.
-// Card pictures: saved copy first, so the collection still shows offline.
-const SHELL = 'ck-shell-v1';
-const IMAGES = 'ck-images';
+// Card pictures and the font: saved copy first, so the collection still looks right offline.
+const SHELL = 'ck-shell-v2';
+const SAVED = 'ck-images';
 const FILES = ['./', './index.html', './manifest.json', './icon-180.png', './icon-512.png'];
+const SAVE_HOSTS = ['assets.tcgdex.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES)));
@@ -12,7 +13,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys =>
-    Promise.all(keys.filter(k => k !== SHELL && k !== IMAGES).map(k => caches.delete(k)))));
+    Promise.all(keys.filter(k => k !== SHELL && k !== SAVED).map(k => caches.delete(k)))));
   self.clients.claim();
 });
 
@@ -25,10 +26,10 @@ self.addEventListener('fetch', e => {
       caches.open(SHELL).then(c => c.put(e.request, copy));
       return r;
     }).catch(() => caches.match(e.request)));
-  } else if (url.hostname === 'assets.tcgdex.net') {
+  } else if (SAVE_HOSTS.includes(url.hostname)) {
     e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(r => {
       const copy = r.clone();
-      caches.open(IMAGES).then(c => c.put(e.request, copy));
+      caches.open(SAVED).then(c => c.put(e.request, copy));
       return r;
     })));
   }
